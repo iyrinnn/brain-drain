@@ -46,6 +46,7 @@ function content(route) {
 }
 
 function render(){
+  document.querySelector(".account-menu").open = false;
   const route=location.hash.slice(1)||'home';
   $('#flow').classList.toggle('auth-page', /^(login|signup|reset)(-|$)/.test(route));
   $('#landing').classList.toggle('hidden',route!=='home');
@@ -53,7 +54,13 @@ function render(){
   $('#flow').classList.toggle('hidden',['home','student'].includes(route));
   const back=/^(login|signup|reset|employer)/.test(route)?'home':/^(role|invite|candidate)/.test(route)?'employer':'student';
   $('#return').href='#'+back;
-  $('#return').textContent={home:'Home',student:'Student dashboard',employer:'Employer dashboard'}[back];
+  const backLink = $('#return');
+  const label = {home:'Home',student:'Student dashboard',employer:'Employer dashboard'}[back];
+  backLink.title = label;
+  backLink.setAttribute('aria-label',label);
+  backLink.innerHTML = back === 'home'
+    ? '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V21h-6v-7H9v7H3z"/></svg>'
+    : label;
   panel.innerHTML=['home','student'].includes(route)?'':content(route);
   window.scrollTo(0,0);
 }
@@ -68,9 +75,9 @@ document.addEventListener('click',event=>{
     document.querySelectorAll('[data-language]').forEach(x=>{
       x.classList.toggle('selected',x===b);
       x.setAttribute('aria-pressed',x===b);
-      x.querySelector('.check')?.remove();
+
     });
-    b.insertAdjacentHTML('beforeend','<span class="check">✓</span>');
+
   }
 });
 panel.addEventListener('submit',event=>{

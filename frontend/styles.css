@@ -307,3 +307,132 @@ body :is(.role-button.primary,.viva-demo,.mock-card,.side-item.active,
   .answer span { width:28px; height:28px; }
   .answer p { font-size:15px; line-height:1.45; margin:0; }
 }
+
+/* Navy, oatmeal and warm accents */
+body {
+  --palladian:#eee9df; --oatmeal:#c9c1b1; --slate:#2c3b4d;
+  --flame:#ffb162; --rust:#a35139; --navy:#1b2632;
+  --brown:var(--navy); --blue:var(--palladian); --butter:var(--flame);
+  --cream:var(--palladian); --line:#c9c1b180;
+}
+#return[href="#home"] {
+  display:grid; place-items:center; width:46px; height:46px;
+  border-radius:14px; background:var(--palladian);
+}
+#return[href="#home"]:hover {background:var(--flame)}
+.sidebar {background:var(--palladian)}
+.side-item.active,.lang-option.selected,.mock-card {background:var(--slate)}
+.practice-card {background:var(--flame)}
+.drills-card {background:var(--oatmeal)}
+.verified-card {background:var(--rust);box-shadow:none}
+#student .verified-card,#student .verified-card * {color:white!important}
+#student .verified-card .action-icon {background:var(--navy)}
+.role-button.primary {background:var(--slate)}
+#landing .role-button.primary .role-icon {background:transparent}
+.viva-demo {background:var(--navy);box-shadow:7px 7px 0 var(--flame)}
+.answer span {background:var(--flame)}
+.hero h1 em:after {background:var(--flame)}
+.repo-card,.language-row {border-color:var(--oatmeal)}
+#screen {border-top-color:var(--rust)}
+#flow,#flow *,#student a {color:black}
+#flow #screen button {background:var(--navy);color:white}
+input::placeholder,textarea::placeholder {color:black;opacity:1}
+
+/* Warm paper surfaces drawn from the Palladian and oatmeal palette. */
+body {
+  --paper: #f5f1e9;
+  --surface: #fcf9f3;
+}
+body, .dashboard, .dash-header { background:var(--paper); }
+.repo-card, .language-row, #screen, .switch-role,
+#screen input, #screen textarea { background:var(--surface); }
+#screen form ~ .choice:not(:first-of-type) { background:transparent; }
+.action-card .action-icon, .secondary .role-icon { background:var(--surface); }
+.mock-card .action-icon { background:var(--flame); }
+
+
+.landing .entry-actions {
+  display:flex; gap:12px; max-width:410px;
+}
+.entry-actions a {
+  flex:1; display:flex; align-items:center; justify-content:center;
+  min-height:52px; padding:12px 15px; border-radius:999px;
+  font:700 17px var(--sans); text-decoration:none;
+  border:1.5px solid var(--navy); transition:background .18s;
+}
+#landing .student-entry {background:var(--navy);color:white!important}
+#landing .student-entry:hover {background:var(--slate)}
+#landing .employer-entry:hover {background:var(--cream)}
+.journey {
+  list-style:none; padding:0; margin:0; justify-self:center;
+  width:min(100%,390px); display:grid; gap:38px;
+}
+.journey li {
+  position:relative; display:flex; align-items:center; gap:22px;
+  font:600 clamp(20px,1.8vw,25px)/1.25 var(--display);
+  letter-spacing:-.03em;
+}
+.journey svg {
+  flex:none; width:56px; height:56px; padding:12px;
+  border-radius:50%; background:var(--oatmeal);
+  fill:none; stroke:var(--navy); stroke-width:3;
+  stroke-linecap:round; stroke-linejoin:round;
+}
+.journey li:nth-child(2) svg {background:var(--flame)}
+.journey li:last-child svg {background:var(--navy);stroke:white}
+.journey li:not(:last-child)::after {
+  content:"";position:absolute;left:27px;top:60px;
+  height:30px;border-left:2px dotted var(--rust);
+}
+@media(max-width:900px){
+  .journey {width:100%;max-width:460px;grid-template-columns:repeat(3,minmax(0,1fr));gap:0}
+  .journey li {flex-direction:column;gap:11px;text-align:center;font-size:16px;text-wrap:balance}
+  .journey svg {width:46px;height:46px;padding:10px}
+  .journey li:not(:last-child)::after {
+    top:22px;left:calc(50% + 29px);width:calc(100% - 58px);height:0;
+    border:0;border-top:2px dotted var(--rust);
+  }
+}
+@media(max-width:580px){
+  .landing .entry-actions {gap:9px}
+  .entry-actions a {font-size:clamp(14px,4vw,16px);padding:10px 5px;min-height:48px}
+  .journey {margin-top:6px}
+  .journey li {font-size:14px;letter-spacing:0}
+}
+
+/* Dashboard navigation and preferences */
+.sidebar {background:var(--paper);gap:5px;padding:28px 16px 18px}
+.sidebar .side-item {border-radius:16px;min-height:48px;margin:0;gap:12px;padding:0 14px}
+.sidebar .side-item.active {background:var(--navy)}
+.account-menu {margin-top:auto;padding-top:18px}
+.account-menu summary {display:flex;align-items:center;gap:12px;cursor:pointer;list-style:none;padding:8px}
+.account-menu summary::-webkit-details-marker {display:none}
+.account-menu summary span:last-child {margin-left:auto;font-size:22px}
+.account-menu a {display:block;padding:12px;text-decoration:none;border-radius:10px}
+.account-menu a:hover {background:var(--palladian)}
+.repo-card {display:flex;align-items:center;gap:12px;min-height:0;padding:18px 0;background:none;border:0;border-block:1px solid var(--oatmeal);border-radius:0}
+.repo-card h2 {margin:0;font:700 22px var(--display);letter-spacing:-.035em}
+.repo-status {padding:5px 10px;background:var(--palladian);border-radius:24px;font-size:14px}
+.technologies {margin-left:auto;font-size:16px;word-spacing:3px}
+.language-row {background:none;border:0;padding:8px 0;margin-top:20px;font-size:18px}
+.language-options {background:var(--palladian);padding:5px;border-radius:32px;display:grid;grid-template-columns:repeat(3,1fr);gap:2px}
+.language-options .lang-option {height:42px;padding:0 20px;border-radius:24px;font-size:16px}
+.language-options .selected {background:var(--navy);box-shadow:0 2px 5px #0002}
+@media(max-width:900px){
+  .sidebar {padding:18px 8px}
+  .sidebar .side-brand {padding-inline:4px}
+  .sidebar .side-item {padding:0;width:100%}
+  .nav-name,.account-menu summary strong,.account-menu summary span:last-child {display:none}
+  .account-menu summary {padding:4px}
+  .account-menu a {padding:10px 0;font-size:14px;text-align:center}
+}
+@media(max-width:580px){
+  .sidebar {height:64px;padding:8px 16px;background:var(--surface)}
+  .sidebar .side-item {display:none}
+  .account-menu {margin:0 0 0 auto;padding:0}
+  .account-menu div {position:absolute;right:14px;top:58px;width:160px;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 22px #0002}
+  .account-menu a {font-size:16px;padding:14px}
+  .repo-card {flex-direction:row;align-items:center;gap:8px}
+  .technologies {width:100%;margin:0;font-size:15px}
+  .language-options .lang-option {padding:0 4px}
+}

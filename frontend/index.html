@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#c4dae8" />
+  <meta name="theme-color" content="#ffffff" />
   <title>Jukti — Defend the thinking behind your code</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -26,22 +26,17 @@
       <div class="hero-copy">
         <h1>Don’t just show<br />what you built.<br /><em>Show why.</em></h1>
         <p class="hero-desc">Practice technical interviews with your own code and show employers why you made each design choice.</p>
-        <div class="entry-actions">
-          <button class="role-button primary" data-nav="student"><span class="role-icon"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9l10-5 10 5-10 5z M6 12v5q6 5 12 0v-5 M22 9v7"/></svg></span><span><strong><span class="login-prefix">Log in as </span>Student</strong></span><span class="arrow"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16 M13 5l7 7-7 7"/></svg></span></button>
-          <button class="role-button secondary" data-nav="employer"><span class="role-icon"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18v13H3z M9 7V4h6v3 M3 12q9 4 18 0 M12 13v3"/></svg></span><span><strong><span class="login-prefix">Log in as </span>Employer</strong></span><span class="arrow"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16 M13 5l7 7-7 7"/></svg></span></button>
+        <div class="entry-actions" aria-label="Choose your workspace">
+          <a class="student-entry" href="#login-student">Student login</a>
+          <a class="employer-entry" href="#login-employer">Employer login</a>
         </div>
       </div>
 
-      <figure class="viva-demo" aria-label="Example mock viva">
-        <div class="session-title">
-          <svg viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M3 14v4m5-9v14m5-20v26m6-21v16m5-13v10m5-7v4"/></svg>
-          Mock viva
-        </div>
-        <figcaption>
-          <p class="prompt">What happens if two people book the same seat at once?</p>
-          <div class="answer"><span aria-hidden="true">I</span><p>A database constraint prevents double bookings. The second person can pick another seat.</p></div>
-        </figcaption>
-      </figure>
+      <ol class="journey" aria-label="How Jukti works">
+        <li><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M17 14 6 24l11 10m14-20 11 10-11 10M28 7l-8 34"/></svg><span>Connect your repo</span></li>
+        <li><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="18" y="4" width="12" height="26" rx="6"/><path d="M11 23a13 13 0 0 0 26 0M24 36v8m-7 0h14"/></svg><span>Practice your viva</span></li>
+        <li><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4 41 11v12q0 13-17 21Q7 36 7 23V11Z M16 23l6 6 11-12"/></svg><span>Share verified results</span></li>
+      </ol>
     </section>
   </main>
 
@@ -52,18 +47,24 @@
           <path d="M25 45a24 24 0 1 1 28 0c-2-5-5-9-9-11a12 12 0 1 0-10 0c-4 2-7 6-9 11Z"/>
           <path d="M35 35q4 1 8 0l-3 4 2.5 10-3.5 3.5-3.5-3.5 2.5-10Z"/>
         </svg><span class="jukti-name">Jukti</span></a>
-      <button class="side-item active" data-nav="student"><span class="side-icon"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"/></svg></span> Overview</button>
-      <button class="side-item" data-action="mock"><span class="side-icon"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0z M5 11v1a7 7 0 0 0 14 0v-1 M12 19v3"/></svg></span> Mock viva</button>
-      <button class="side-item" data-action="practice"><span class="side-icon"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18v16H3z M7 9l3 3-3 3 M13 15h4"/></svg></span> Practice arena</button>
-      <button class="side-item" data-action="drills"><span class="side-icon"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 20V4 M6 11q0 5 5 5h7 M6 11q0-5 5-5h7 M15 3l3 3-3 3 M15 13l3 3-3 3"/></svg></span> Judgement drills</button>
-      <div class="side-spacer"></div><button class="login-trigger switch-role">Switch role</button>
-      <a href="#home">Log out</a><div class="profile"><div class="avatar">I</div><div><b>Irin</b></div><span class="profile-menu">···</span></div>
+      <button class="side-item active" data-nav="student" title="Overview" aria-label="Overview"><span class="side-icon"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"/></svg></span><span class="nav-name">Overview</span></button>
+      <button class="side-item" data-action="mock" title="Mock viva" aria-label="Mock viva"><span class="side-icon"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0z M5 11v1a7 7 0 0 0 14 0v-1 M12 19v3"/></svg></span><span class="nav-name">Mock viva</span></button>
+      <button class="side-item" data-action="practice" title="Practice arena" aria-label="Practice arena"><span class="side-icon"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18v16H3z M7 9l3 3-3 3 M13 15h4"/></svg></span><span class="nav-name">Practice arena</span></button>
+      <button class="side-item" data-action="drills" title="Judgement drills" aria-label="Judgement drills"><span class="side-icon"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 20V4 M6 11q0 5 5 5h7 M6 11q0-5 5-5h7 M15 3l3 3-3 3 M15 13l3 3-3 3"/></svg></span><span class="nav-name">Judgement drills</span></button>
+      <button class="side-item" data-action="verified" title="Verified viva" aria-label="Verified viva"><span class="side-icon"><svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2l8 4v6q0 6-8 10-8-4-8-10V6zM8 12l3 3 5-6"/></svg></span><span class="nav-name">Verified viva</span></button>
+      <details class="account-menu">
+        <summary aria-label="Irin, account options"><span class="avatar">I</span><strong>Irin</strong><span>⌄</span></summary>
+        <div><a href="#login">Switch role</a><a href="#home">Log out</a></div>
+      </details>
     </aside>
     <section class="dash-main">
       <div class="dash-content">
         <div class="welcome-row"><div><h1>Good morning, Irin<span class="period">.</span></h1></div></div>
 
-        <section class="repo-card"><div class="repo-main"><div class="repo-icon"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h13v18H6a2 2 0 0 1 0-4h13 M4 19V5a2 2 0 0 1 2-2 M9 3v8l2.5-2 2.5 2V3"/></svg></div><div class="repo-copy"><div class="repo-overline">Connected repository <span class="connected"><i></i> Connected</span></div><h2>brain-drain</h2><p>github.com/irin/brain-drain <span class="repo-arrow"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5 M6 5h13v13"/></svg></span></p></div></div><div class="repo-stack"><span class="stack-label">Detected stack</span><div class="stack-tags"><span><i class="stack-node"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l9 5v10l-9 5-9-5V7z M9 15V9l6 6V9"/></svg></i> Node.js</span><span><i class="stack-db"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6a8 3 0 1 0 16 0 8 3 0 1 0-16 0v12a8 3 0 0 0 16 0V6 M4 12a8 3 0 0 0 16 0"/></svg></i> PostgreSQL</span><span><i class="stack-react"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="12" rx="11" ry="4" transform="rotate(0 12 12)"/><ellipse cx="12" cy="12" rx="11" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="11" ry="4" transform="rotate(120 12 12)"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg></i> React</span></div></div><button class="repo-more" aria-label="Repository options">···</button></section>
+        <section class="repo-card" aria-label="Connected repository">
+          <h2>brain-drain</h2><span class="repo-status">✓ Connected</span>
+          <span class="technologies" aria-label="Detected stack">Node.js · PostgreSQL · React</span>
+        </section>
 
         <div class="section-heading"><div><h2>Choose an activity</h2></div></div>
         <section class="action-grid">
@@ -72,7 +73,14 @@
           <button class="action-card drills-card" data-action="drills"><div class="action-top"><span class="action-icon icon-drills"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 20V4 M6 11q0 5 5 5h7 M6 11q0-5 5-5h7 M15 3l3 3-3 3 M15 13l3 3-3 3"/></svg></span><span class="card-arrow"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5 M6 5h13v13"/></svg></span></div><div class="action-copy"><h3>Judgement drills</h3></div></button>
           <button class="action-card verified-card" data-action="verified"><div class="action-top"><span class="action-icon icon-verified"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 3v6q0 7-8 11-8-4-8-11V5z M8.5 11.5l2.5 2.5 5-5"/></svg></span><span class="card-arrow"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5 M6 5h13v13"/></svg></span></div><div class="action-copy"><h3>Take verified viva</h3></div></button>
         </section>
-        <section class="language-row"><div class="language-copy"><span class="language-icon"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5h12 M8 2v3 M12 5q-2 8-9 12 M5 9l6 6 M13 21l4.5-12L22 21 M15 17h5"/></svg></span><span><b>Choose your language</b></span></div><div class="language-options" role="group" aria-label="Practice language"><button class="lang-option selected" data-language="English">English<span class="check">✓</span></button><button class="lang-option" data-language="Bangla">বাংলা</button><button class="lang-option" data-language="Mixed">Mixed </button></div></section>
+        <section class="language-row">
+          <strong>Viva language</strong>
+          <div class="language-options" role="group" aria-label="Viva language">
+            <button class="lang-option selected" data-language="English" aria-pressed="true">English</button>
+            <button class="lang-option" data-language="Bangla" aria-pressed="false" lang="bn">বাংলা</button>
+            <button class="lang-option" data-language="Mixed" aria-pressed="false">Mixed</button>
+          </div>
+        </section>
       </div>
     </section>
   </main>
