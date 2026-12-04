@@ -523,3 +523,73 @@ body, .dashboard, .dash-header { background:var(--paper); }
   .lvl {padding:3px 10px}
   .moment-title {font-size:16px}
 }
+
+/* Employer role posts and portable demo invitations */
+#flow.employer-page #screen {width:min(860px,92%);border-top:0;padding:clamp(24px,4vw,44px)}
+#flow.employer-page .kicker {margin:0 0 14px;font-size:12px;letter-spacing:.07em}
+#screen h1:focus {outline:none}
+.employer-heading {display:flex;align-items:center;justify-content:space-between;gap:24px;padding-bottom:26px;border-bottom:1px solid var(--oatmeal)}
+#screen .employer-heading h1 {font-size:clamp(30px,4.5vw,46px);margin-bottom:14px}
+.employer-heading p:last-child {margin:0;max-width:380px}
+#flow #screen .role-primary {display:inline-flex;justify-content:center;align-items:center;flex-shrink:0;padding:13px 20px;border-radius:12px;background:var(--navy);color:white;text-decoration:none;font-weight:700}
+.role-section-heading {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin:28px 0 18px}
+#screen .role-section-heading h2 {margin:0;font-size:21px}
+.role-section-heading>a {font-size:14px;text-underline-offset:4px}
+.role-count {display:inline-grid;place-items:center;min-width:28px;height:28px;margin-left:6px;padding:0 7px;border-radius:50%;background:var(--palladian);font:600 14px var(--sans);vertical-align:middle}
+.roles-empty {padding:36px 24px;text-align:center;background:var(--paper);border:1px dashed var(--oatmeal);border-radius:18px}
+.empty-role-icon {display:grid;place-items:center;width:52px;height:52px;margin:auto;background:var(--flame);border-radius:16px;font-size:30px}
+#screen .roles-empty h2 {margin:20px 0 10px;font-size:24px}
+.roles-empty p {max-width:430px;margin:0 auto 22px}
+.role-posts {display:grid;gap:20px}
+.role-post {padding:24px;border:1px solid var(--oatmeal);border-radius:18px;background:var(--surface);min-width:0}
+.post-byline {display:flex;align-items:center;gap:12px}
+.post-byline .employer-avatar {display:grid;place-items:center;width:42px;height:42px;flex-shrink:0;border-radius:12px;background:var(--flame);font-weight:800}
+.post-byline strong,.post-byline span {display:block}
+.post-byline strong {font-size:14px}
+.post-byline div>span {font-size:13px;margin-top:2px}
+#screen .role-post h2 {margin:22px 0 12px;font-size:26px;overflow-wrap:anywhere}
+.role-skills {list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px;padding:0}
+.role-skills li {padding:6px 12px;border-radius:999px;background:var(--palladian);font-size:14px;font-weight:600}
+.role-requirements {white-space:pre-wrap;overflow-wrap:anywhere;margin:18px 0;line-height:1.65}
+.invite-share {margin-top:22px;padding-top:20px;border-top:1px solid var(--oatmeal)}
+#screen .invite-share label {font-size:14px}
+#screen .invite-url {font:14px/1.5 var(--mono);text-overflow:ellipsis;background:var(--paper)}
+.role-actions {display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-top:14px}
+#screen .role-actions button {display:inline-block}
+#flow #screen .role-secondary {display:inline-flex;align-items:center;justify-content:center;padding:12px 16px;border:1px solid var(--oatmeal);border-radius:12px;text-decoration:none;font-size:15px;font-weight:700;background:transparent}
+.copy-status {font-size:14px;line-height:1.5;margin:10px 0 0;min-height:0}
+.copy-status:empty {display:none}
+#screen .demo-note {font-size:13px;line-height:1.6;margin:24px 0 0;padding-top:16px;border-top:1px solid var(--line)}
+.employer-account {display:flex;gap:20px;margin-top:18px;font-size:14px;text-underline-offset:4px}
+.role-intro {margin:0 0 28px}
+#screen #role {gap:10px}
+#screen #role input:not([type=checkbox]),#screen #role textarea {margin-top:0}
+#role>label:not(:first-child) {margin-top:12px}
+.field-hint {font-size:13px;font-weight:400;margin-left:8px}
+#screen .skill-picker {padding:0;border:0;margin:14px 0 8px;min-width:0}
+.skill-picker legend {font-weight:700;padding:0}
+.skill-picker p {font-size:14px;margin:4px 0 14px}
+.skill-options {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#screen .skill-options label {display:flex;align-items:center;gap:10px;padding:14px;border:1px solid var(--oatmeal);border-radius:12px;font-size:15px;cursor:pointer}
+#screen .skill-options label:has(input:checked) {background:var(--palladian);border-color:var(--navy);box-shadow:inset 0 0 0 1px var(--navy)}
+#screen .skill-options input {margin:0;flex-shrink:0}
+#screen .form-error {margin:0;font-size:14px;font-weight:600}
+.form-error:empty {display:none}
+#role [aria-invalid=true] {outline:2px solid var(--rust);outline-offset:3px}
+.invitation-badge {display:inline-block;background:var(--flame);padding:5px 13px;border-radius:999px;margin-bottom:18px;font-size:14px;font-weight:700}
+.invitation-next {margin-top:30px;padding:1px 22px 22px;border-radius:16px;background:var(--paper)}
+#screen .invitation-next h2 {margin-top:20px}
+#flow #screen .invitation-next .choice {background:var(--navy);color:white;text-align:center}
+#flow #screen :is(.role-primary,.role-secondary):hover {box-shadow:0 0 0 2px var(--navy)}
+#flow #screen :is(a,button,input,textarea):focus-visible {outline:3px solid var(--rust);outline-offset:4px}
+@media(max-width:580px){
+  #flow.employer-page #screen {width:calc(100% - 28px);padding:24px 18px;margin:20px auto}
+  .employer-heading {align-items:flex-start;flex-direction:column;gap:20px}
+  .role-post {padding:18px 14px}
+  .roles-empty {padding:28px 16px}
+  .skill-options {grid-template-columns:minmax(0,1fr)}
+  .role-actions {align-items:stretch;flex-direction:column;gap:10px}
+  #screen .role-actions button {width:100%}
+  #screen .invite-url {font-size:16px}
+  .invitation-next {padding-inline:16px}
+}

@@ -17,29 +17,36 @@ Jukti addresses the gap between university study and real jobs. Students practis
 This repository contains **only the static Round 1 frontend mockup and documentation**.
 No backend, database, API, or AI/ML code exists yet. That work starts in the build phase on December 11, 2026 at 12:00 PM.
 
-Everything in the mockup is sample data that lives in the browser. The repository connection, detected stack, login screens, candidate scores and verified-viva code are placeholders. Nothing is stored or sent anywhere.
+Everything in the mockup lives in the browser. The repository connection, detected stack, login screens, candidate scores and verified-viva code are placeholders. Employer role posts stay in memory until the page is refreshed. Shared invitation links contain the entered role details in the URL fragment; there is no database, application submission, or email delivery.
 
 ## What the mockup shows
 
 **Landing page**
 - A one-line value proposition
-- **Student** and **Employer** entry links that open each dashboard directly (no real login)
+- **Student** opens the student dashboard directly; **Employer** opens the demo employer login, with a “Continue with demo account” shortcut (no real login)
 
 **Student dashboard**
 - Connected repository card: `brain-drain`, with the detected stack Node.js · PostgreSQL · React
 - Activities: *Start mock viva*, *Practice arena*, *Judgement drills*, *Take verified viva*
 - Viva language choice: English / বাংলা (Bangla) / Mixed
 
-**Employer dashboard**
-- Define a role and required skills, generate an invite link, and review sample candidate reports
+**Employer role posting and invitations**
+- Enter through the demo employer login using made-up details or the demo account shortcut
+- Create a role with a name, at least one required skill (Database design, Caching, API design, Authentication), and optional additional requirements
+- Generate a shareable viva invite and see the role as a post on the employer dashboard; create multiple independent role posts
+- Copy an invitation to share manually through email, WhatsApp, or another channel, or preview it directly
+- Open a shared invitation in a fresh browser to see the role and requirements, then continue to the existing demo viva with sample proctor code `123456`
+- Review illustrative sample candidate reports; there are no actual submissions or candidate matching
+
+Role posts are cleared on refresh, but previously copied invitations still work because their details are embedded in the URL fragment. Use the hosted static site URL when sharing across devices. Clipboard copying requires browser support and permission; if unavailable, the link is selected for manual copying. Invitations are editable demo links, with no access control or verification.
 
 ## Project structure
 
 ```
 frontend/
-  index.html   # landing page and student dashboard markup
+  index.html   # landing page, student dashboard, and shared screen container
   styles.css   # styling
-  app.js       # hash-based routing between mock screens (no network calls)
+  app.js       # hash-based screens, in-memory role posts, and URL-based invitations (no network calls)
 scripts/
   build-vercel.mjs  # copies the static files into .vercel/output for a prebuilt deploy
 .github/workflows/

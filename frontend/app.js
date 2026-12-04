@@ -5,6 +5,94 @@ let role = 'Backend Intern';
 let skills = ['Database design','API design'];
 const options = ['Database design','API design','Caching','Authentication'];
 const safe = value => value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
+// Role posts live only in this tab. Shared invitations carry their own details.
+const rolePosts = [];
+const parseRoute = () => {
+  const hash = location.hash.slice(1) || 'home';
+  const separator = hash.indexOf('?');
+  return {
+    route: separator < 0 ? hash : hash.slice(0, separator),
+    params: new URLSearchParams(separator < 0 ? '' : hash.slice(separator + 1))
+  };
+};
+const invitationParams = post => {
+  const params = new URLSearchParams({role: post.role});
+  post.skills.forEach(skill => params.append('skill', skill));
+  if (post.requirements) params.set('requirements', post.requirements);
+  return params.toString();
+};
+const invitationUrl = post => location.href.split('#')[0] + '#invitation?' + invitationParams(post);
+function readInvitation(params) {
+  const name = (params.get('role') || '').trim();
+  const selected = params.getAll('skill');
+  if (!name || !selected.length || selected.some(skill => !options.includes(skill))) return null;
+  return {role: name, skills: [...new Set(selected)], requirements: (params.get('requirements') || '').trim()};
+}
+const skillChips = selected => '<ul class="role-skills" aria-label="Required skills">' +
+  selected.map(skill => '<li>' + safe(skill) + '</li>').join('') + '</ul>';
+const roleDetails = post => skillChips(post.skills) + (post.requirements
+  ? '<p class="role-requirements">' + safe(post.requirements) + '</p>' : '');
+const shareControls = post => '<div class="invite-share"><label>Viva invite link<input class="invite-url" readonly aria-label="Viva invite link for ' +
+  safe(post.role) + '" value="' + safe(invitationUrl(post)) + '"></label><div class="role-actions">' +
+  '<button type="button" data-copy-invite>Copy link</button><a class="role-secondary" href="' +
+  safe('#invitation?' + invitationParams(post)) + '">Preview invitation ↗</a></div>' +
+  '<p class="copy-status" role="status" aria-live="polite"></p></div>';
+
+function employerDashboard() {
+  return '<div class="employer-heading"><div><p class="kicker">Employer workspace</p><h1>Find the thinking<br>behind the skills.</h1>' +
+    '<p>Define a role. Invite students to explain their work.</p></div><a class="role-primary" href="#role">+ Create role</a></div>' +
+    '<div class="role-section-heading"><h2>Your role posts <span class="role-count">' + rolePosts.length + '</span></h2>' +
+    '<a href="#candidates">Sample candidates ↗</a></div>' +
+    (rolePosts.length ? '<div class="role-posts">' + [...rolePosts].reverse().map(post =>
+      '<article class="role-post"><div class="post-byline"><span class="employer-avatar" aria-hidden="true">E</span>' +
+      '<div><strong>Your employer workspace</strong><span>Viva invitation · Demo post</span></div></div>' +
+      '<h2>' + safe(post.role) + '</h2>' + roleDetails(post) + shareControls(post) + '</article>').join('') + '</div>' :
+      '<section class="roles-empty"><span class="empty-role-icon" aria-hidden="true">＋</span><h2>Your next hire starts with a role.</h2>' +
+      '<p>Add the skills you’re looking for, then share a viva invitation with students.</p><a class="role-primary" href="#role">Create your first role</a></section>') +
+    '<p class="demo-note">Frontend demo · Posts stay in this tab until refresh. Copy an invite to share it.</p>' +
+    '<div class="employer-account"><a href="#login">Switch role</a><a href="#home">Log out</a></div>';
+}
+
+function roleForm() {
+  return '<p class="kicker">A role, a few skills, a conversation</p><h1>Who are you looking for?</h1>' +
+    '<p class="role-intro">Give students a clear picture of the role before their viva.</p><form id="role">' +
+    '<label for="role-name">Role name <span class="field-hint">Required</span></label>' +
+    '<input id="role-name" name="role" required maxlength="100" placeholder="e.g. Backend Intern" aria-describedby="role-error">' +
+    '<fieldset class="skill-picker" aria-describedby="skills-hint role-error"><legend>Required skills</legend>' +
+    '<p id="skills-hint">Choose at least one skill for this role.</p><div class="skill-options">' +
+    options.map(skill => '<label><input type="checkbox" name="skill" value="' + skill + '"><span>' + skill + '</span></label>').join('') +
+    '</div></fieldset><label for="role-requirements">Additional requirements <span class="field-hint">Optional</span></label>' +
+    '<textarea id="role-requirements" name="requirements" maxlength="1000" placeholder="What should students know? For example: comfortable with REST APIs and SQL."></textarea>' +
+    '<p id="role-error" class="form-error" role="alert"></p><div class="role-actions"><button>Generate invite link →</button>' +
+    '<a class="role-secondary" href="#employer">Cancel</a></div></form><p class="demo-note">Demo only · Generating a link also adds a post to your employer dashboard.</p>';
+}
+
+function invitationScreen(params) {
+  const post = readInvitation(params);
+  if (!post) return '<p class="kicker">Viva invitation</p><h1>This invitation is incomplete.</h1>' +
+    '<p>The role name or required skills are missing or invalid. Ask the employer to copy the full invite link.</p>' + link('home', 'Return home');
+  return '<span class="invitation-badge">You’re invited</span><p class="kicker">Role-based viva · Frontend demo</p>' +
+    '<h1>' + safe(post.role) + '</h1><p>Show the thinking behind your code.</p><h2>What the employer is looking for</h2>' +
+    roleDetails(post) + '<div class="invitation-next"><h2>Your next step</h2><p>Preview a technical viva where you explain the decisions behind your work.</p>' +
+    link('verified?' + invitationParams(post), 'Continue to demo viva →') + '</div>' +
+    '<p class="demo-note">This is a sample invitation. No application or answer is sent to an employer.</p>';
+}
+
+async function copyInvite(button) {
+  const container = button.closest('.invite-share');
+  const input = container.querySelector('.invite-url');
+  const status = container.querySelector('.copy-status');
+  try {
+    await navigator.clipboard.writeText(input.value);
+    button.textContent = 'Copied!';
+    status.textContent = 'Link copied. Share it by email, WhatsApp, or anywhere you like.';
+  } catch {
+    input.focus();
+    input.select();
+    button.textContent = 'Copy link';
+    status.textContent = 'Copy the selected link using Ctrl+C, ⌘C, or your device’s Copy action.';
+  }
+}
 
 // Sample data for the static mockup. The code below is display text, not project code.
 const sampleCode = {
@@ -66,16 +154,22 @@ function account(kind,signup) {
     (signup?'':link('reset-'+kind,'Forgot password?'))+link('login','Switch role');
 }
 
-function content(route) {
+function content(route, params = new URLSearchParams()) {
   const [page,arg] = route.split('-');
   const n = Number(arg)||0;
   switch(page) {
     case 'login': return arg ? account(arg,false) : '<h1>Log in</h1>'+link('login-student','Student →')+link('login-employer','Employer →');
     case 'signup': return account(arg,true);
     case 'reset': return '<h1>Reset password</h1><p>Preview the reset flow with a sample email.</p><form id="reset">'+field('Email','email')+'<button>Request reset link</button></form>'+link('login-'+arg,'Back to login');
-    case 'employer': return '<h1>Employer dashboard</h1>'+link('role','Define a role')+link('candidates','Review candidates')+link('login','Switch role')+link('home','Log out');
-    case 'role': return '<h1>Define a role</h1><form id="role"><label>Role name<input required name="role" value="'+safe(role)+'"></label><strong>Required skills</strong>'+options.map(x=>'<label><input type="checkbox" name="skill" value="'+x+'" '+(skills.includes(x)?'checked':'')+'> '+x+'</label>').join('')+'<button>Generate invite link</button></form>';
-    case 'invite': return '<h1>'+safe(role)+'</h1><p>'+skills.join(' · ')+'</p><label>Local demo invite<input readonly value="'+safe(location.href.split('#')[0]+'#verified')+'"></label>'+link('verified','Preview invitation')+link('candidates','View candidates');
+    case 'employer': return employerDashboard();
+    case 'role': return roleForm();
+    case 'invite': {
+      const post = rolePosts.find(post => post.id === params.get('id'));
+      if (!post) return '<h1>This demo post is no longer in this tab.</h1><p>Refreshing clears local posts. Previously copied invitations still work.</p>'+link('role','Create a role');
+      return '<span class="invitation-badge">✓ Ready to share</span><p class="kicker">Your role post has been created</p><h1>'+safe(post.role)+'</h1>'+roleDetails(post)+
+        shareControls(post)+'<p class="demo-note">Send this link to students by email, WhatsApp, or any channel you prefer.</p>'+link('employer','Back to dashboard');
+    }
+    case 'invitation': return invitationScreen(params);
     case 'candidates': return '<h1>Candidates</h1><p>'+safe(role)+' · Sample matches</p>'+['Irin · 92%','Omer · 81%','Rashik · 74%'].map((x,i)=>link('candidate-'+i,x)).join('');
     case 'candidate': return '<h1>'+['Irin','Omer','Rashik'][n]+'</h1><p>Sample match report</p>'+skills.map((x,i)=>'<p>'+x+' — '+['Strong','Partial','Needs practice'][(i+n)%3]+'</p>').join('')+link('candidates','All candidates');
     case 'mock': return '<div class="viva-head"><p class="kicker">Mock viva · Practice</p>'+
@@ -103,23 +197,24 @@ function content(route) {
       '<a class="choice practise" href="#drills">Practise this weakness →</a>';
     case 'practice': return '<h1>Practice arena</h1><p>Explore brain-drain</p>'+['React','Node.js','PostgreSQL'].map((x,i)=>'<details><summary>'+x+'</summary><p>'+['How would you handle a failed booking in the interface?','How does the API handle simultaneous requests?','Which constraint prevents duplicate bookings?'][i]+'</p><textarea aria-label="Practice answer" placeholder="Explain your approach"></textarea></details>').join('');
     case 'drills': return '<p class="target-tag">Targets your weak area: Scale · from your mock viva</p><h1>How would you sort 50 million records that exceed available memory?</h1><form id="drill">'+['External merge sort','In-memory quicksort','Bubble sort','Load everything into an array'].map(x=>'<label><input required type="radio" name="method"> '+x+'</label>').join('')+'<label>Why?<textarea required></textarea></label><button>Compare reasoning</button></form>';
-    case 'verified': return '<h1>Verified viva</h1><p>Timed · One attempt · No retries</p><form id="otp"><label>Proctor code<input required pattern="123456" inputmode="numeric" title="Use demo code 123456"></label>Demo code 123456<button>Open sample session</button></form>';
-    case 'session': return '<h1>Explain one design decision you would reconsider.</h1><form id="session"><textarea required aria-label="Your answer"></textarea><button>Finish sample session</button></form>';
-    case 'share': return '<h1>Share your report with Cefalo?</h1><label><input type="checkbox"> Allow access in this demo</label>'+link('student','Done');
+    case 'verified': return (params.size ? '<p class="kicker">'+safe(readInvitation(params).role)+'</p>' : '')+'<h1>Verified viva</h1><p>Demo only · Enter the sample code to preview a viva.</p><form id="otp"><label>Proctor code<input required pattern="123456" inputmode="numeric" title="Use demo code 123456"></label>Demo code 123456<button>Open sample session</button></form>';
+    case 'session': return (params.size ? '<p class="kicker">'+safe(readInvitation(params).role)+'</p>' : '')+'<h1>Explain one design decision you would reconsider.</h1><p>Sample session · Your answer stays in this demo.</p><form id="session"><textarea required aria-label="Your answer"></textarea><button>Finish sample session</button></form>';
+    case 'share': return '<h1>'+(params.size ? 'Share your report for '+safe(readInvitation(params).role)+'?' : 'Share your report with Cefalo?')+'</h1><p>Demo only · No report is sent.</p><label><input type="checkbox"> Allow access in this demo</label>'+link('student','Done');
     default: return link('home','Return home');
   }
 }
 
 function render(){
   document.querySelector(".account-menu").open = false;
-  const route=location.hash.slice(1)||'home';
+  const {route, params} = parseRoute();
   $('#flow').classList.toggle('auth-page', /^(login|signup|reset)(-|$)/.test(route));
   $('#flow').classList.toggle('wide', route==='mock');
   $('#flow').classList.toggle('medium', route==='report');
+  $('#flow').classList.toggle('employer-page', ['employer','role','invite','invitation'].includes(route));
   $('#landing').classList.toggle('hidden',route!=='home');
   $('#student').classList.toggle('hidden',route!=='student');
   $('#flow').classList.toggle('hidden',['home','student'].includes(route));
-  const back=/^(login|signup|reset|employer)/.test(route)?'home':/^(role|invite|candidate)/.test(route)?'employer':'student';
+  const back=route==='invitation'||/^(login|signup|reset|employer)/.test(route)?'home':/^(role|invite|candidate)/.test(route)?'employer':'student';
   $('#return').href='#'+back;
   const backLink = $('#return');
   const label = {home:'Home',student:'Student dashboard',employer:'Employer dashboard'}[back];
@@ -128,7 +223,10 @@ function render(){
   backLink.innerHTML = back === 'home'
     ? '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V21h-6v-7H9v7H3z"/></svg>'
     : label;
-  panel.innerHTML=['home','student'].includes(route)?'':content(route);
+  const invalidViva = ['verified','session','share'].includes(route) && params.size && !readInvitation(params);
+  panel.innerHTML=['home','student'].includes(route)?'':invalidViva ? invitationScreen(params) : content(route, params);
+  const heading = panel.querySelector('h1');
+  if (heading) { heading.tabIndex = -1; heading.focus({preventScroll:true}); }
   clearInterval(timer);
   if(route==='mock'){
     let seconds=6*60+24;
@@ -142,7 +240,8 @@ function render(){
 document.addEventListener('click',event=>{
   const b=event.target.closest('button');
   if(!b)return;
-  if(b.matches('.mic')){
+  if(b.hasAttribute('data-copy-invite')) { copyInvite(b); }
+  else if(b.matches('.mic')){
     const listening=b.getAttribute('aria-pressed')!=='true';
     b.setAttribute('aria-pressed',listening);
     b.querySelector('span').textContent=listening?'Listening… tap to stop':'Tap to answer';
@@ -163,15 +262,41 @@ document.addEventListener('click',event=>{
 panel.addEventListener('submit',event=>{
   event.preventDefault();
   const form=event.target;
-  const arg=location.hash.split('-')[1];
+  const {route, params} = parseRoute();
+  const arg=route.split('-')[1];
+  const vivaSuffix = params.size ? '?' + params.toString() : '';
   const data=new FormData(form);
   switch(form.id){
     case 'account': form.reset();go(arg);break;
     case 'reset': form.textContent='This is where a reset email would be sent. No email was sent.';break;
-    case 'role': role=data.get('role');skills=data.getAll('skill');go('invite');break;
+    case 'role': {
+      const name = data.get('role').trim();
+      const selected = data.getAll('skill');
+      const error = $('#role-error');
+      $('#role-name').removeAttribute('aria-invalid');
+      form.querySelector('fieldset').removeAttribute('aria-invalid');
+      if (!name) {
+        error.textContent = 'Enter a role name, such as Backend Intern.';
+        $('#role-name').setAttribute('aria-invalid', 'true');
+        $('#role-name').focus();
+        break;
+      }
+      if (!selected.length) {
+        error.textContent = 'Choose at least one required skill.';
+        form.querySelector('fieldset').setAttribute('aria-invalid', 'true');
+        form.querySelector('[name="skill"]').focus();
+        break;
+      }
+      const post = {id: String(rolePosts.length + 1), role: name, skills: selected, requirements: data.get('requirements').trim()};
+      rolePosts.push(post);
+      role = name;
+      skills = [...selected];
+      go('invite?id=' + post.id);
+      break;
+    }
     case 'drill': form.querySelector('button').textContent='Review again';if(!form.querySelector('output'))form.insertAdjacentHTML('beforeend','<output>External merge sort sorts smaller batches in memory, writes them to disk, then merges them. The trade-off is extra disk I/O.</output>');break;
-    case 'otp':go('session');break;
-    case 'session':go('share');break;
+    case 'otp':go('session'+vivaSuffix);break;
+    case 'session':go('share'+vivaSuffix);break;
   }
 });
 window.addEventListener('hashchange',render);
