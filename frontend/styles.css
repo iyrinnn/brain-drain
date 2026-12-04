@@ -436,3 +436,50 @@ body, .dashboard, .dash-header { background:var(--paper); }
   .technologies {width:100%;margin:0;font-size:15px}
   .language-options .lang-option {padding:0 4px}
 }
+
+/* Mock viva screen */
+#flow.wide #screen {width:min(1120px,94%)}
+#screen .kicker {margin:0;font:500 14px var(--mono);letter-spacing:.05em;text-transform:uppercase}
+.viva-head {display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding-bottom:18px;margin-bottom:26px;border-bottom:1px solid var(--oatmeal)}
+.viva-head .kicker {margin-right:auto}
+.q-count {font-weight:700}
+.steps {display:flex;gap:4px}
+.steps i {width:20px;height:6px;border-radius:3px;background:var(--palladian)}
+.steps i.done {background:var(--navy)}
+#screen .chip {display:inline-flex;align-items:center;padding:5px 12px;border-radius:999px;background:var(--palladian);font:500 14px var(--mono)}
+#viva-timer {font-variant-numeric:tabular-nums}
+.viva {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:34px;align-items:start}
+.ai-label {margin:0 0 6px;font-weight:600}
+.transcript {list-style:none;margin:26px 0;padding:0;display:grid;gap:12px}
+.turn {padding:14px 16px;border-radius:14px;background:var(--palladian)}
+.turn.student {margin-left:28px;background:var(--surface);border:1px solid var(--oatmeal)}
+.turn.devil {border-left:5px solid var(--rust);background:#a351391a}
+.turn .who {display:block;margin-bottom:4px;font:500 13px var(--mono)}
+.turn p {margin:0}
+.switch-tag {display:inline-block;margin-top:9px;padding:3px 10px;border-radius:999px;background:var(--flame);font-size:13px;font-weight:600}
+.viva-controls {display:flex;flex-wrap:wrap;align-items:center;gap:14px}
+#flow #screen .mic {display:inline-flex;align-items:center;gap:12px;padding:10px 22px 10px 10px;border-radius:999px}
+#flow #screen .mic * {color:inherit}
+#flow #screen .mic svg {width:44px;height:44px;padding:10px;border-radius:50%;background:var(--flame);color:var(--navy)}
+#flow #screen .mic[aria-pressed=true] {background:var(--rust)}
+#flow #screen .mic[aria-pressed=true] svg {animation:mic-pulse 1.2s ease-out infinite}
+@keyframes mic-pulse {from{box-shadow:0 0 0 0 #ffb162cc} to{box-shadow:0 0 0 14px #ffb16200}}
+#flow #screen a.finish {margin:0;background:var(--flame)}
+.viva-code {position:sticky;top:20px}
+.code-panel {margin:0;overflow:hidden;border:1px solid var(--oatmeal);border-radius:14px;background:var(--surface)}
+.code-panel figcaption {padding:10px 14px;border-bottom:1px solid var(--oatmeal);background:var(--palladian);font:500 14px var(--mono)}
+.code-panel pre {display:grid;margin:0;padding:10px 0;overflow-x:auto;font:13.5px/1.75 var(--mono)}
+.code-line {padding:0 14px;white-space:pre}
+.code-line.marked {background:#ffb16266;box-shadow:inset 4px 0 var(--flame)}
+.ln {display:inline-block;width:2ch;margin-right:12px;text-align:right;opacity:.5;user-select:none}
+.code-note {margin:10px 2px 0;font-size:15px}
+@media(max-width:900px){
+  .viva {grid-template-columns:minmax(0,1fr);gap:24px}
+  .viva-code {position:static}
+}
+@media(max-width:580px){
+  .turn.student {margin-left:0}
+  .viva-head .kicker {width:100%}
+  .code-panel pre {font-size:12.5px}
+}
+@media(prefers-reduced-motion:reduce){#flow #screen .mic[aria-pressed=true] svg {animation:none}}

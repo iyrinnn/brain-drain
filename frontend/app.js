@@ -4,9 +4,31 @@ let language = 'English';
 let role = 'Backend Intern';
 let skills = ['Database design','API design'];
 const options = ['Database design','API design','Caching','Authentication'];
-const questions = ['Why did you choose PostgreSQL for this project?', 'What would change if traffic increased tenfold?', 'What alternative did you consider?'];
-const answers = ['', '', ''];
 const safe = value => value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
+
+// Sample data for the static mockup. The code below is display text, not project code.
+const sampleCode = {
+  schema: ['server/db/schema.sql', [
+    '-- One row per confirmed booking',
+    'CREATE TABLE bookings (',
+    '  id         SERIAL PRIMARY KEY,',
+    '  user_id    INT NOT NULL REFERENCES users(id),',
+    '  room_id    INT NOT NULL REFERENCES rooms(id),',
+    '  starts_at  TIMESTAMPTZ NOT NULL,',
+    '  UNIQUE (room_id, starts_at)',
+    ');'
+  ]]
+};
+const vivaQuestion = 'Why did you choose PostgreSQL over MongoDB here?';
+const banglaSwitch = '<span lang="bn">আর unique constraint থাকায় database নিজেই double booking আটকে দেয়, তাই app-এ আলাদা check লিখতে হয়নি।</span>';
+const codeBlock = (key, marked) => {
+  const [file, lines] = sampleCode[key];
+  return '<figure class="code-panel"><figcaption>'+file+'</figcaption><pre>'+
+    lines.map((line, i) => '<span class="code-line'+(marked.includes(i+1)?' marked':'')+'"><span class="ln">'+(i+1)+'</span>'+safe(line)+'</span>').join('')+
+    '</pre></figure>';
+};
+const micIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0z M5 11v1a7 7 0 0 0 14 0v-1 M12 19v3"/></svg>';
+let timer;
 const link = (route,label) => '<a class="choice" href="#'+route+'">'+label+'</a>';
 const go = route => { location.hash = route; };
 const field = (label,type='text') => '<label>'+label+'<input type="'+type+'" required autocomplete="off"></label>';
@@ -34,8 +56,18 @@ function content(route) {
     case 'invite': return '<h1>'+safe(role)+'</h1><p>'+skills.join(' · ')+'</p><label>Local demo invite<input readonly value="'+safe(location.href.split('#')[0]+'#verified')+'"></label>'+link('verified','Preview invitation')+link('candidates','View candidates');
     case 'candidates': return '<h1>Candidates</h1><p>'+safe(role)+' · Sample matches</p>'+['Irin · 92%','Omer · 81%','Rashik · 74%'].map((x,i)=>link('candidate-'+i,x)).join('');
     case 'candidate': return '<h1>'+['Irin','Omer','Rashik'][n]+'</h1><p>Sample match report</p>'+skills.map((x,i)=>'<p>'+x+' — '+['Strong','Partial','Needs practice'][(i+n)%3]+'</p>').join('')+link('candidates','All candidates');
-    case 'mock': return '<p>Mock viva · '+language+' · '+(n+1)+' of 3</p><h1>'+questions[n]+'</h1><form id="answer"><label>Your answer<textarea required>'+safe(answers[n])+'</textarea></label><button>'+(n===2?'Review answers':'Next question')+'</button></form>';
-    case 'report': return '<h1>Review your answers</h1>'+questions.map((q,i)=>'<h3>'+q+'</h3><p>'+safe(answers[i])+'</p>').join('')+link('drills','Practice trade-offs');
+    case 'mock': return '<div class="viva-head"><p class="kicker">Mock viva · Practice</p>'+
+      '<span class="q-count">Question 3 of 8</span><span class="steps" aria-hidden="true">'+'<i class="done"></i>'.repeat(3)+'<i></i>'.repeat(5)+'</span>'+
+      '<span class="chip" id="viva-timer" role="timer" aria-label="Time elapsed">06:24</span><span class="chip">'+language+'</span></div>'+
+      '<div class="viva"><div class="viva-main"><p class="ai-label">AI interviewer asks</p><h1>'+vivaQuestion+'</h1>'+
+      '<ol class="transcript" aria-label="Transcript">'+
+        '<li class="turn ai"><span class="who">AI · 00:00</span><p>'+vivaQuestion+'</p></li>'+
+        '<li class="turn student"><span class="who">You · 00:06</span><p>Bookings need strict consistency: one room, one slot, one booking. '+banglaSwitch+'</p><span class="switch-tag">Switched to Bangla · no effect on score</span></li>'+
+        '<li class="turn devil"><span class="who">Devil’s advocate · 00:41</span><p>But MongoDB would make schema changes easier. Why not?</p></li>'+
+      '</ol><div class="viva-controls"><button class="mic" type="button" aria-pressed="false">'+micIcon+'<span>Tap to answer</span></button>'+
+      '<a class="choice finish" href="#report">Finish viva → See feedback</a></div></div>'+
+      '<aside class="viva-code" aria-label="Related code">'+codeBlock('schema',[4,5,6,7])+'<p class="code-note">The AI is asking about lines 4–7.</p></aside></div>';
+    case 'report': return '<h1>Feedback report</h1><p>The full feedback report is coming in the next update of this mockup.</p>'+link('student','Back to dashboard');
     case 'practice': return '<h1>Practice arena</h1><p>Explore brain-drain</p>'+['React','Node.js','PostgreSQL'].map((x,i)=>'<details><summary>'+x+'</summary><p>'+['How would you handle a failed booking in the interface?','How does the API handle simultaneous requests?','Which constraint prevents duplicate bookings?'][i]+'</p><textarea aria-label="Practice answer" placeholder="Explain your approach"></textarea></details>').join('');
     case 'drills': return '<h1>How would you sort 50 million records that exceed available memory?</h1><form id="drill">'+['External merge sort','In-memory quicksort','Bubble sort','Load everything into an array'].map(x=>'<label><input required type="radio" name="method"> '+x+'</label>').join('')+'<label>Why?<textarea required></textarea></label><button>Compare reasoning</button></form>';
     case 'verified': return '<h1>Verified viva</h1><p>Timed · One attempt · No retries</p><form id="otp"><label>Proctor code<input required pattern="123456" inputmode="numeric" title="Use demo code 123456"></label>Demo code 123456<button>Open sample session</button></form>';
@@ -49,6 +81,7 @@ function render(){
   document.querySelector(".account-menu").open = false;
   const route=location.hash.slice(1)||'home';
   $('#flow').classList.toggle('auth-page', /^(login|signup|reset)(-|$)/.test(route));
+  $('#flow').classList.toggle('wide', route==='mock');
   $('#landing').classList.toggle('hidden',route!=='home');
   $('#student').classList.toggle('hidden',route!=='student');
   $('#flow').classList.toggle('hidden',['home','student'].includes(route));
@@ -62,12 +95,25 @@ function render(){
     ? '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V21h-6v-7H9v7H3z"/></svg>'
     : label;
   panel.innerHTML=['home','student'].includes(route)?'':content(route);
+  clearInterval(timer);
+  if(route==='mock'){
+    let seconds=6*60+24;
+    timer=setInterval(()=>{
+      seconds++;
+      $('#viva-timer').textContent=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');
+    },1000);
+  }
   window.scrollTo(0,0);
 }
 document.addEventListener('click',event=>{
   const b=event.target.closest('button');
   if(!b)return;
-  if(b.matches('.login-trigger'))go('login');
+  if(b.matches('.mic')){
+    const listening=b.getAttribute('aria-pressed')!=='true';
+    b.setAttribute('aria-pressed',listening);
+    b.querySelector('span').textContent=listening?'Listening… tap to stop':'Tap to answer';
+  }
+  else if(b.matches('.login-trigger'))go('login');
   else if(b.dataset.nav)go(b.closest('#landing')?'login-'+b.dataset.nav:b.dataset.nav);
   else if(b.dataset.action)go(b.dataset.action);
   else if(b.dataset.language){
@@ -89,11 +135,6 @@ panel.addEventListener('submit',event=>{
     case 'account': form.reset();go(arg);break;
     case 'reset': form.textContent='This is where a reset email would be sent. No email was sent.';break;
     case 'role': role=data.get('role');skills=data.getAll('skill');go('invite');break;
-    case 'answer': {
-      const i=Number(arg)||0;
-      answers[i]=form.querySelector('textarea').value;
-      go(i===2?'report':'mock-'+(i+1));break;
-    }
     case 'drill': form.querySelector('button').textContent='Review again';if(!form.querySelector('output'))form.insertAdjacentHTML('beforeend','<output>External merge sort sorts smaller batches in memory, writes them to disk, then merges them. The trade-off is extra disk I/O.</output>');break;
     case 'otp':go('session');break;
     case 'session':go('share');break;
