@@ -594,6 +594,25 @@ body, .dashboard, .dash-header { background:var(--paper); }
   .invitation-next {padding-inline:16px}
 }
 
+/* Demo report consent and access management */
+#screen #share-report {gap:12px;margin-top:24px}
+#screen #share-company {width:100%;min-height:48px;padding:12px;border:1px solid var(--oatmeal);border-radius:10px;background:var(--surface);color:black;font:inherit}
+#screen .share-consent {display:flex;align-items:flex-start;gap:10px;margin:6px 0;font-size:16px;line-height:1.5;font-weight:500}
+#screen .share-consent input {flex-shrink:0;margin:3px 0 0}
+#screen #share-submit:disabled {background:var(--palladian);color:var(--slate);cursor:not-allowed;box-shadow:none}
+#screen .share-status {font-size:15px;line-height:1.5;margin:16px 0}
+#screen .share-status:empty {margin:0}
+#screen .report-access {margin-top:30px;padding-top:24px;border-top:1px solid var(--oatmeal)}
+#screen .report-access h2 {margin:0 0 12px;font-size:21px}
+.access-list {list-style:none;margin:0;padding:0}
+.access-list li {display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 0;border-bottom:1px solid var(--line)}
+.access-list strong,.access-list span {display:block}
+.access-list span {font-size:14px;margin-top:3px}
+#screen .access-list button {flex-shrink:0;min-height:44px;padding:10px 12px;background:transparent;color:var(--rust);border:1px solid var(--rust);font-size:14px}
+#screen .access-empty {font-size:16px;margin:0;line-height:1.6}
+#screen :is(#share-company,#share-consent,#share-submit,.access-list button):focus-visible {outline:3px solid var(--rust);outline-offset:3px}
+@media(max-width:420px){.access-list li {align-items:flex-start;flex-direction:column;gap:10px}}
+
 /* Employer sample candidates and skill match reports */
 #flow.candidate-page #screen {width:min(960px,92%)}
 .candidates-heading {display:flex;align-items:center;justify-content:space-between;gap:20px}

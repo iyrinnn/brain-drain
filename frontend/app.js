@@ -5,6 +5,42 @@ const options = ['Database design','API design','Caching','Authentication'];
 const safe = value => value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
 // Role posts live only in this tab. Shared invitations carry their own details.
 const rolePosts = [];
+// Sample permissions are scoped to each report and cleared on refresh.
+const demoCompanies = ['Cefalo', 'Meghna Labs', 'Padma Software'];
+const reportAccess = new Map();
+function sharingState(params) {
+  const post = params.size ? readInvitation(params) : null;
+  const key = post ? JSON.stringify([post.role, [...post.skills].sort(), post.requirements]) : 'sample-report';
+  if (!reportAccess.has(key)) reportAccess.set(key, {company: demoCompanies[0], granted: new Set()});
+  return reportAccess.get(key);
+}
+function sharingScreen(params) {
+  const state = sharingState(params);
+  const post = params.size ? readInvitation(params) : null;
+  const shared = state.granted.has(state.company);
+  return '<h1>Share your report with ' + safe(state.company) + '?</h1>' +
+    (post ? '<p>Report for <strong>' + safe(post.role) + '</strong></p>' : '') +
+    '<p class="demo-note">Prototype: sample data. No report is sent. Access changes reset on refresh.</p>' +
+    '<form id="share-report"><label for="share-company">Choose a sample company</label>' +
+    '<select id="share-company" name="company">' + demoCompanies.map(company =>
+      '<option' + (company === state.company ? ' selected' : '') + '>' + company + '</option>').join('') + '</select>' +
+    '<label class="share-consent"><input id="share-consent" type="checkbox" required' + (shared ? ' disabled' : '') +
+    '> I allow ' + safe(state.company) + ' to view this report in the demo.</label>' +
+    '<button id="share-submit" disabled>' + (shared ? 'Access already granted' : 'Share report') + '</button></form>' +
+    '<p id="share-status" class="share-status" role="status" aria-live="polite"></p>' +
+    '<section class="report-access" aria-labelledby="access-heading"><h2 id="access-heading">Companies with access</h2>' +
+    (state.granted.size ? '<ul class="access-list">' + [...state.granted].map(company =>
+      '<li><div><strong>' + safe(company) + '</strong><span>Sample report access</span></div>' +
+      '<button type="button" data-revoke-company="' + safe(company) + '" aria-label="Revoke access for ' +
+      safe(company) + '">Revoke access</button></li>').join('') + '</ul>' :
+      '<p class="access-empty">No companies have access yet. Choose a company and give consent to share this sample report.</p>') +
+    '</section>' + link('student', 'Done');
+}
+function refreshSharing(params, message, focusId) {
+  panel.innerHTML = sharingScreen(params);
+  $('#share-status').textContent = message;
+  document.getElementById(focusId).focus({preventScroll: true});
+}
 const parseRoute = () => {
   const hash = location.hash.slice(1) || 'home';
   const separator = hash.indexOf('?');
@@ -298,7 +334,7 @@ function content(route, params = new URLSearchParams()) {
     case 'drills': return '<p class="target-tag">Targets your weak area: Scale · from your mock viva</p><h1>How would you sort 50 million records that exceed available memory?</h1><form id="drill">'+['External merge sort','In-memory quicksort','Bubble sort','Load everything into an array'].map(x=>'<label><input required type="radio" name="method"> '+x+'</label>').join('')+'<label>Why?<textarea required></textarea></label><button>Compare reasoning</button></form>';
     case 'verified': return (params.size ? '<p class="kicker">'+safe(readInvitation(params).role)+'</p>' : '')+'<h1>Verified viva</h1><p>Demo only · Enter the sample code to preview a viva.</p><form id="otp"><label>Proctor code<input required pattern="123456" inputmode="numeric" title="Use demo code 123456"></label>Demo code 123456<button>Open sample session</button></form>';
     case 'session': return (params.size ? '<p class="kicker">'+safe(readInvitation(params).role)+'</p>' : '')+'<h1>Explain one design decision you would reconsider.</h1><p>Sample session · Your answer stays in this demo.</p><form id="session"><textarea required aria-label="Your answer"></textarea><button>Finish sample session</button></form>';
-    case 'share': return '<h1>'+(params.size ? 'Share your report for '+safe(readInvitation(params).role)+'?' : 'Share your report with Cefalo?')+'</h1><p>Demo only · No report is sent.</p><label><input type="checkbox"> Allow access in this demo</label>'+link('student','Done');
+    case 'share': return sharingScreen(params);
     default: return link('home','Return home');
   }
 }
@@ -345,7 +381,14 @@ function render(){
 document.addEventListener('click',event=>{
   const b=event.target.closest('button');
   if(!b)return;
-  if(b.hasAttribute('data-copy-invite')) { copyInvite(b); }
+  if(b.hasAttribute('data-revoke-company')) {
+    const {route, params} = parseRoute();
+    if (route !== 'share') return;
+    const company = b.dataset.revokeCompany;
+    sharingState(params).granted.delete(company);
+    refreshSharing(params, 'Demo access revoked for ' + company + '.', 'share-company');
+  }
+  else if(b.hasAttribute('data-copy-invite')) { copyInvite(b); }
   else if(b.matches('.mic')){
     const listening=b.getAttribute('aria-pressed')!=='true';
     b.setAttribute('aria-pressed',listening);
@@ -365,6 +408,16 @@ document.addEventListener('click',event=>{
   }
 });
 panel.addEventListener('change', event => {
+  if (event.target.id === 'share-company') {
+    const {params} = parseRoute();
+    sharingState(params).company = event.target.value;
+    refreshSharing(params, '', 'share-company');
+    return;
+  }
+  if (event.target.id === 'share-consent') {
+    $('#share-submit').disabled = !event.target.checked;
+    return;
+  }
   if (event.target.id !== 'candidate-sort') return;
   const {params} = parseRoute();
   const post = candidateContext(params);
@@ -378,6 +431,13 @@ panel.addEventListener('submit',event=>{
   const vivaSuffix = params.size ? '?' + params.toString() : '';
   const data=new FormData(form);
   switch(form.id){
+    case 'share-report': {
+      const state = sharingState(params);
+      if (!$('#share-consent').checked || !demoCompanies.includes(data.get('company'))) break;
+      state.granted.add(data.get('company'));
+      refreshSharing(params, 'Demo access granted to ' + data.get('company') + '. No report was sent.', 'share-company');
+      break;
+    }
     case 'account': form.reset();go(arg);break;
     case 'reset': form.textContent='This is where a reset email would be sent. No email was sent.';break;
     case 'role': {

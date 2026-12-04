@@ -47,6 +47,12 @@ Everything in the mockup lives in the browser. The repository connection, detect
 
 All candidate scores and observations are fixed frontend sample data. Overall match is the rounded average of the selected required skill scores; additional free-text requirements are displayed in the report but are not scored. Role context and sorting travel in the candidate/report URL so those pages also work after refresh. Completing a demo viva does not create or modify results. There are no actual submissions or candidate matching services.
 
+**Student report sharing**
+- Open `#share` directly or finish the demo verified viva to preview sharing consent.
+- Choose Cefalo or the fictional sample companies Meghna Labs and Padma Software, check consent, and select **Share report**.
+- See companies with access and use **Revoke access** to remove an individual company. Duplicate grants are disabled.
+- Access is simulated separately for each role report and remains in memory while navigating in the same tab. Refreshing clears it. No report is sent and no real permissions change.
+
 Role posts are cleared on refresh, but previously copied invitations still work because their details are embedded in the URL fragment. Use the hosted static site URL when sharing across devices. Clipboard copying requires browser support and permission; if unavailable, the link is selected for manual copying. Invitations are editable demo links, with no access control or verification.
 
 ## Project structure
