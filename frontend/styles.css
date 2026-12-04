@@ -593,3 +593,79 @@ body, .dashboard, .dash-header { background:var(--paper); }
   #screen .invite-url {font-size:16px}
   .invitation-next {padding-inline:16px}
 }
+
+/* Employer sample candidates and skill match reports */
+#flow.candidate-page #screen {width:min(960px,92%)}
+.candidates-heading {display:flex;align-items:center;justify-content:space-between;gap:20px}
+#screen .candidates-heading h1 {margin-bottom:10px}
+.candidates-heading p {margin:0;max-width:420px}
+.candidate-total {flex-shrink:0;border-radius:999px;background:var(--flame);padding:8px 14px;font-size:14px;font-weight:700}
+.candidate-role-context {margin-top:26px;padding:20px;border:1px solid var(--oatmeal);border-radius:16px;background:var(--paper)}
+#screen .candidate-role-context h2 {margin:0 0 12px;font-size:22px}
+.candidate-role-context .role-skills {margin:0}
+.candidates-toolbar {display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:26px 0 18px}
+.candidates-toolbar p {font-size:14px;margin:0}
+#screen .candidates-toolbar label {display:flex;align-items:center;gap:10px;font-size:14px}
+#screen .candidates-toolbar select {min-height:44px;max-width:100%;padding:10px 30px 10px 12px;border:1px solid var(--oatmeal);border-radius:10px;background:var(--surface);color:black;font:600 16px var(--sans);cursor:pointer}
+#screen .candidates-toolbar select:focus-visible {outline:3px solid var(--rust);outline-offset:3px}
+.candidate-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.candidate-card {display:flex;flex-direction:column;min-width:0;padding:22px;border:1px solid var(--oatmeal);border-radius:18px;background:var(--surface)}
+.candidate-identity {display:flex;align-items:center;gap:12px;min-width:0}
+.candidate-identity>div {min-width:0}
+.candidate-avatar {display:grid;place-items:center;flex-shrink:0;width:46px;height:46px;border-radius:15px;background:var(--palladian);font:800 22px var(--display)}
+#screen .candidate-identity h2 {margin:0;font-size:23px}
+.candidate-identity p {margin:3px 0 0;font-size:13px;line-height:1.5}
+.candidate-overall {padding:18px 0;margin-top:18px;border-top:1px solid var(--line)}
+.candidate-overall>div:first-child {display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:10px;font-size:14px;font-weight:600}
+.candidate-overall strong {font:800 28px var(--display);letter-spacing:-.04em}
+.match-meter {height:8px;overflow:hidden;border-radius:999px;background:var(--palladian)}
+.match-meter>span {display:block;height:100%;border-radius:inherit;background:var(--slate)}
+.match-meter.partial>span {background:var(--flame)}
+.match-meter.weak>span {background:var(--rust)}
+.candidate-overall .match-meter,.match-summary .match-meter {height:10px}
+.candidate-skill-bars {list-style:none;display:grid;gap:13px;padding:0;margin:0 0 22px}
+.candidate-skill-bars li>div:first-child {display:flex;justify-content:space-between;gap:12px;margin-bottom:5px;font-size:13px}
+.candidate-skill-bars b {font-variant-numeric:tabular-nums}
+#flow #screen .candidate-report-link {display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:auto;padding:12px 14px;border-radius:11px;background:var(--paper);text-decoration:none;font-size:15px;font-weight:700}
+#flow #screen .candidate-report-link:hover {background:var(--palladian)}
+.candidate-report-link>span {font-size:20px}
+.candidate-report-heading {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:20px;margin:8px 0 26px}
+#screen .candidate-report-heading h1 {margin:0;font-size:36px}
+.candidate-report-heading .candidate-avatar {width:56px;height:56px;background:var(--flame);font-size:28px}
+.candidate-report-heading .candidate-identity p {font-size:15px}
+.verification-badge {display:inline-block;max-width:100%;padding:9px 13px;border:1px solid #afc6a6;border-radius:12px;background:#e4eddc;font-size:13px;font-weight:700;line-height:1.5}
+.match-summary {display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:28px;padding:24px;border-radius:18px;background:var(--paper);border:1px solid var(--oatmeal)}
+.match-summary>div:first-child {padding-right:28px;border-right:1px solid var(--oatmeal)}
+.match-summary>div:first-child span {display:block;font-size:13px;font-weight:600}
+.match-summary>div:first-child strong {display:block;font:800 48px/1.3 var(--display);letter-spacing:-.06em}
+#screen .match-summary h2 {margin:0 0 5px;font-size:21px}
+.match-summary p {margin:0 0 14px;font-size:14px}
+#screen .candidate-requirements {margin-top:18px}
+#screen .candidate-requirements summary {font-size:15px}
+.candidate-requirements .role-requirements {padding:0 14px;font-size:15px}
+.report-skills-heading {margin:30px 0 18px}
+#screen .report-skills-heading h2 {margin:0 0 8px;font-size:23px}
+.report-skills-heading p {font-size:13px;margin:0;line-height:1.8}
+.candidate-report-skills {display:grid;gap:14px}
+.report-skill {padding:20px;border:1px solid var(--oatmeal);border-radius:16px}
+.report-skill-heading {display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+#screen .report-skill-heading h3 {margin:0 auto 0 0;font:700 18px var(--display);letter-spacing:-.025em}
+.report-skill-heading>strong {font-size:16px;font-variant-numeric:tabular-nums}
+.match-level {display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;font-size:13px;font-weight:700}
+.match-level.strong {background:#e4eddc}
+.match-level.partial {background:var(--butter)}
+.match-level.weak {background:#f0ddd7}
+.report-skill p {margin:13px 0 0;font-size:15px;line-height:1.65}
+@media(max-width:720px){.candidate-grid {grid-template-columns:minmax(0,1fr)}}
+@media(max-width:580px){
+  #flow.candidate-page #screen {width:calc(100% - 28px)}
+  .candidates-heading {align-items:flex-start;flex-direction:column;gap:14px}
+  .candidate-role-context {padding:16px}
+  .candidates-toolbar {align-items:flex-start;flex-direction:column}
+  #screen .candidates-toolbar label {width:100%;justify-content:space-between}
+  .candidate-card {padding:20px 16px}
+  .match-summary {grid-template-columns:minmax(0,1fr);gap:18px;padding:20px}
+  .match-summary>div:first-child {border-right:0;border-bottom:1px solid var(--oatmeal);padding:0 0 14px}
+  .report-skill {padding:16px}
+  #screen .report-skill-heading h3 {width:100%}
+}

@@ -36,7 +36,16 @@ Everything in the mockup lives in the browser. The repository connection, detect
 - Generate a shareable viva invite and see the role as a post on the employer dashboard; create multiple independent role posts
 - Copy an invitation to share manually through email, WhatsApp, or another channel, or preview it directly
 - Open a shared invitation in a fresh browser to see the role and requirements, then continue to the existing demo viva with sample proctor code `123456`
-- Review illustrative sample candidate reports; there are no actual submissions or candidate matching
+
+**Employer candidates and match reports**
+- Open **View candidates** on a role post to see sample results for exactly that role’s required skills
+- Use **Sample candidates** on the employer dashboard to explore a prepared Backend Intern role with all four skills
+- Review four fictional candidates: Irin, Omer, Rashik, and Asshifa, with overall and per-skill match bars
+- Sort by highest match, lowest match, or name A–Z; open any candidate’s report and return with the same role and sort order
+- Reports show a score, observation, and **✅ Strong** (80–100), **⚠️ Partial** (50–79), or **❌ Weak** (below 50) for each required skill; Rashik’s default report demonstrates all three levels
+- Each report displays **Verified · Supervised by IIT, DU** as a sample badge; this is illustrative, with no actual assessment, supervision, or verification
+
+All candidate scores and observations are fixed frontend sample data. Overall match is the rounded average of the selected required skill scores; additional free-text requirements are displayed in the report but are not scored. Role context and sorting travel in the candidate/report URL so those pages also work after refresh. Completing a demo viva does not create or modify results. There are no actual submissions or candidate matching services.
 
 Role posts are cleared on refresh, but previously copied invitations still work because their details are embedded in the URL fragment. Use the hosted static site URL when sharing across devices. Clipboard copying requires browser support and permission; if unavailable, the link is selected for manual copying. Invitations are editable demo links, with no access control or verification.
 

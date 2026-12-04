@@ -1,8 +1,6 @@
 const $ = selector => document.querySelector(selector);
 const panel = $('#screen');
 let language = 'English';
-let role = 'Backend Intern';
-let skills = ['Database design','API design'];
 const options = ['Database design','API design','Caching','Authentication'];
 const safe = value => value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
 // Role posts live only in this tab. Shared invitations carry their own details.
@@ -32,6 +30,107 @@ const skillChips = selected => '<ul class="role-skills" aria-label="Required ski
   selected.map(skill => '<li>' + safe(skill) + '</li>').join('') + '</ul>';
 const roleDetails = post => skillChips(post.skills) + (post.requirements
   ? '<p class="role-requirements">' + safe(post.requirements) + '</p>' : '');
+
+// Fictional, fixed viva results for the frontend prototype. No assessment runs here.
+const defaultCandidateRole = {role: 'Backend Intern', skills: [...options], requirements: ''};
+const sampleCandidates = [
+  {id: '0', name: 'Irin', skills: {
+    'Database design': {score: 92, observation: 'Explained a normalized schema, foreign keys, and transactions that keep booking records consistent.'},
+    'Caching': {score: 86, observation: 'Described cache expiry and invalidation, including how to handle stale availability data.'},
+    'API design': {score: 94, observation: 'Designed clear resource endpoints with validation, pagination, and consistent error responses.'},
+    'Authentication': {score: 88, observation: 'Explained password hashing, session expiry, and role checks on protected actions.'}
+  }},
+  {id: '1', name: 'Omer', skills: {
+    'Database design': {score: 84, observation: 'Connected schema constraints and indexes to the queries needed by the application.'},
+    'Caching': {score: 66, observation: 'Proposed sensible cache expiry but needed prompting to explain invalidation after a write.'},
+    'API design': {score: 88, observation: 'Explained request validation, useful status codes, and predictable resource naming.'},
+    'Authentication': {score: 78, observation: 'Understood session checks but gave an incomplete explanation of revoking an active session.'}
+  }},
+  {id: '2', name: 'Rashik', skills: {
+    'Database design': {score: 83, observation: 'Clearly explained primary keys, foreign keys, and transactions for related records.'},
+    'Caching': {score: 42, observation: 'Could not explain how cached results stay correct when the underlying data changes.'},
+    'API design': {score: 76, observation: 'Chose appropriate REST endpoints but left error handling and pagination partly undefined.'},
+    'Authentication': {score: 58, observation: 'Distinguished login from permissions but needed prompting on checks for protected actions.'}
+  }},
+  {id: '3', name: 'Asshifa', skills: {
+    'Database design': {score: 78, observation: 'Explained the schema and common queries, with some gaps around index trade-offs.'},
+    'Caching': {score: 92, observation: 'Explained cache keys, expiry, and invalidation with a clear example of handling stale reads.'},
+    'API design': {score: 82, observation: 'Defined clear resource boundaries and explained validation and consistent response shapes.'},
+    'Authentication': {score: 88, observation: 'Explained role-based permissions, protected routes, and the lifecycle of a user session.'}
+  }}
+];
+const candidateSortOptions = {highest: 'Highest match', lowest: 'Lowest match', name: 'Name A–Z'};
+const candidateSort = params => Object.hasOwn(candidateSortOptions, params.get('sort')) ? params.get('sort') : 'highest';
+const candidateContext = params => ['role','skill','requirements'].some(key => params.has(key))
+  ? readInvitation(params) : defaultCandidateRole;
+const candidateRoute = (page, post, sort = 'highest') => {
+  const params = new URLSearchParams(invitationParams(post));
+  params.set('sort', sort);
+  return page + '?' + params.toString();
+};
+const overallMatch = (candidate, post) => Math.round(post.skills.reduce((total, skill) => total + candidate.skills[skill].score, 0) / post.skills.length);
+const matchLevel = score => score >= 80 ? {key: 'strong', label: 'Strong', icon: '✅'}
+  : score >= 50 ? {key: 'partial', label: 'Partial', icon: '⚠️'} : {key: 'weak', label: 'Weak', icon: '❌'};
+const matchBar = (score, label) => '<div class="match-meter ' + matchLevel(score).key + '" role="meter" aria-label="' +
+  safe(label) + '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + score + '" aria-valuetext="' + score +
+  '%"><span aria-hidden="true" style="width:' + score + '%"></span></div>';
+const sortedCandidates = (post, sort) => [...sampleCandidates].sort((a, b) => {
+  const byName = a.name.localeCompare(b.name);
+  if (sort === 'name') return byName;
+  const difference = overallMatch(b, post) - overallMatch(a, post);
+  return (sort === 'lowest' ? -difference : difference) || byName;
+});
+const candidateError = message => '<p class="kicker">Sample match reports</p><h1>This report isn’t available.</h1><p>' +
+  message + '</p>' + link('employer', 'Back to employer dashboard');
+
+function candidateList(params) {
+  const post = candidateContext(params);
+  if (!post) return candidateError('The role details in this link are incomplete or invalid. Open candidates from a role post again.');
+  const sort = candidateSort(params);
+  return '<p class="kicker">Employer workspace · Sample results</p><div class="candidates-heading"><div><h1>Meet your candidates.</h1>' +
+    '<p>See how their reasoning matches the skills you need.</p></div><span class="candidate-total">4 candidates</span></div>' +
+    '<section class="candidate-role-context" aria-label="Role requirements"><h2>' + safe(post.role) + '</h2>' + skillChips(post.skills) + '</section>' +
+    '<div class="candidates-toolbar"><p id="candidate-results-status" role="status">4 sample results · ' + candidateSortOptions[sort] + '</p>' +
+    '<label for="candidate-sort">Sort by <select id="candidate-sort">' + Object.entries(candidateSortOptions).map(([value, label]) =>
+      '<option value="' + value + '"' + (value === sort ? ' selected' : '') + '>' + label + '</option>').join('') + '</select></label></div>' +
+    '<div class="candidate-grid">' + sortedCandidates(post, sort).map(candidate => {
+      const match = overallMatch(candidate, post);
+      return '<article class="candidate-card"><div class="candidate-identity"><span class="candidate-avatar" aria-hidden="true">' + candidate.name[0] +
+        '</span><div><h2>' + candidate.name + '</h2><p>Sample candidate · Viva complete</p></div></div>' +
+        '<div class="candidate-overall"><div><span>Overall match</span><strong>' + match + '%</strong></div>' + matchBar(match, candidate.name + ' overall match') + '</div>' +
+        '<ul class="candidate-skill-bars" aria-label="' + candidate.name + ' required skill matches">' + post.skills.map(skill =>
+          '<li><div><span>' + safe(skill) + '</span><b>' + candidate.skills[skill].score + '%</b></div>' +
+          matchBar(candidate.skills[skill].score, candidate.name + ' ' + skill) + '</li>').join('') + '</ul>' +
+        '<a class="candidate-report-link" aria-label="View report for ' + candidate.name + '" href="#' +
+        safe(candidateRoute('candidate-' + candidate.id, post, sort)) + '">View report <span aria-hidden="true">↗</span></a></article>';
+    }).join('') + '</div><p class="demo-note">All candidates, scores, and observations are sample data. Overall match is the average of the required skill scores.</p>';
+}
+
+function candidateReport(id, params) {
+  const post = candidateContext(params);
+  if (!post) return candidateError('The role details in this link are incomplete or invalid. Open candidates from a role post again.');
+  const candidate = sampleCandidates.find(candidate => candidate.id === id);
+  if (!candidate) return '<p class="kicker">Sample match reports</p><h1>Candidate not found.</h1><p>Choose one of the four sample candidates to view their report.</p>' +
+    link(candidateRoute('candidates', post, candidateSort(params)), 'Back to candidates');
+  const match = overallMatch(candidate, post);
+  return '<p class="kicker">Candidate match report · Sample report</p><div class="candidate-report-heading"><div class="candidate-identity">' +
+    '<span class="candidate-avatar" aria-hidden="true">' + candidate.name[0] + '</span><div><h1>' + candidate.name + '</h1><p>Candidate for <strong>' +
+    safe(post.role) + '</strong></p></div></div><span class="verification-badge">Verified · Supervised by IIT, DU</span></div>' +
+    '<section class="match-summary" aria-label="Overall role match"><div><span>Overall match</span><strong>' + match + '%</strong></div>' +
+    '<div><h2>How the skills line up</h2><p>Average of ' + post.skills.length + ' required skill' + (post.skills.length === 1 ? '' : 's') +
+    ' for this role.</p>' + matchBar(match, candidate.name + ' overall match') + '</div></section>' +
+    (post.requirements ? '<details class="candidate-requirements"><summary>Additional role requirements</summary><p class="role-requirements">' + safe(post.requirements) + '</p></details>' : '') +
+    '<div class="report-skills-heading"><h2>Required skill breakdown</h2><p>✅ Strong 80–100 · ⚠️ Partial 50–79 · ❌ Weak below 50</p></div>' +
+    '<div class="candidate-report-skills">' + post.skills.map(skill => {
+      const result = candidate.skills[skill];
+      const level = matchLevel(result.score);
+      return '<section class="report-skill"><div class="report-skill-heading"><h3>' + safe(skill) + '</h3><strong>' + result.score +
+        '%</strong><span class="match-level ' + level.key + '"><span aria-hidden="true">' + level.icon + '</span> ' + level.label + '</span></div>' +
+        matchBar(result.score, skill + ' match') + '<p>' + safe(result.observation) + '</p></section>';
+    }).join('') + '</div><p class="demo-note">Sample report · The scores, observations, and supervision badge illustrate the prototype. No actual assessment or verification has taken place.</p>' +
+    link(candidateRoute('candidates', post, candidateSort(params)), '← Back to candidates');
+}
+
 const shareControls = post => '<div class="invite-share"><label>Viva invite link<input class="invite-url" readonly aria-label="Viva invite link for ' +
   safe(post.role) + '" value="' + safe(invitationUrl(post)) + '"></label><div class="role-actions">' +
   '<button type="button" data-copy-invite>Copy link</button><a class="role-secondary" href="' +
@@ -46,7 +145,8 @@ function employerDashboard() {
     (rolePosts.length ? '<div class="role-posts">' + [...rolePosts].reverse().map(post =>
       '<article class="role-post"><div class="post-byline"><span class="employer-avatar" aria-hidden="true">E</span>' +
       '<div><strong>Your employer workspace</strong><span>Viva invitation · Demo post</span></div></div>' +
-      '<h2>' + safe(post.role) + '</h2>' + roleDetails(post) + shareControls(post) + '</article>').join('') + '</div>' :
+      '<h2>' + safe(post.role) + '</h2>' + roleDetails(post) + '<a class="role-secondary" href="#' +
+      safe(candidateRoute('candidates', post)) + '">View candidates →</a>' + shareControls(post) + '</article>').join('') + '</div>' :
       '<section class="roles-empty"><span class="empty-role-icon" aria-hidden="true">＋</span><h2>Your next hire starts with a role.</h2>' +
       '<p>Add the skills you’re looking for, then share a viva invitation with students.</p><a class="role-primary" href="#role">Create your first role</a></section>') +
     '<p class="demo-note">Frontend demo · Posts stay in this tab until refresh. Copy an invite to share it.</p>' +
@@ -156,7 +256,6 @@ function account(kind,signup) {
 
 function content(route, params = new URLSearchParams()) {
   const [page,arg] = route.split('-');
-  const n = Number(arg)||0;
   switch(page) {
     case 'login': return arg ? account(arg,false) : '<h1>Log in</h1>'+link('login-student','Student →')+link('login-employer','Employer →');
     case 'signup': return account(arg,true);
@@ -170,8 +269,8 @@ function content(route, params = new URLSearchParams()) {
         shareControls(post)+'<p class="demo-note">Send this link to students by email, WhatsApp, or any channel you prefer.</p>'+link('employer','Back to dashboard');
     }
     case 'invitation': return invitationScreen(params);
-    case 'candidates': return '<h1>Candidates</h1><p>'+safe(role)+' · Sample matches</p>'+['Irin · 92%','Omer · 81%','Rashik · 74%'].map((x,i)=>link('candidate-'+i,x)).join('');
-    case 'candidate': return '<h1>'+['Irin','Omer','Rashik'][n]+'</h1><p>Sample match report</p>'+skills.map((x,i)=>'<p>'+x+' — '+['Strong','Partial','Needs practice'][(i+n)%3]+'</p>').join('')+link('candidates','All candidates');
+    case 'candidates': return candidateList(params);
+    case 'candidate': return candidateReport(route.slice('candidate-'.length), params);
     case 'mock': return '<div class="viva-head"><p class="kicker">Mock viva · Practice</p>'+
       '<span class="q-count">Question 3 of 8</span><span class="steps" aria-hidden="true">'+'<i class="done"></i>'.repeat(3)+'<i></i>'.repeat(5)+'</span>'+
       '<span class="chip" id="viva-timer" role="timer" aria-label="Time elapsed">06:24</span><span class="chip">'+language+'</span></div>'+
@@ -207,17 +306,20 @@ function content(route, params = new URLSearchParams()) {
 function render(){
   document.querySelector(".account-menu").open = false;
   const {route, params} = parseRoute();
+  const sortFocused = route === 'candidates' && document.activeElement?.id === 'candidate-sort';
+  const reportContext = route.startsWith('candidate-') ? candidateContext(params) : null;
   $('#flow').classList.toggle('auth-page', /^(login|signup|reset)(-|$)/.test(route));
   $('#flow').classList.toggle('wide', route==='mock');
   $('#flow').classList.toggle('medium', route==='report');
-  $('#flow').classList.toggle('employer-page', ['employer','role','invite','invitation'].includes(route));
+  $('#flow').classList.toggle('employer-page', ['employer','role','invite','invitation','candidates'].includes(route) || route.startsWith('candidate-'));
+  $('#flow').classList.toggle('candidate-page', route === 'candidates' || route.startsWith('candidate-'));
   $('#landing').classList.toggle('hidden',route!=='home');
   $('#student').classList.toggle('hidden',route!=='student');
   $('#flow').classList.toggle('hidden',['home','student'].includes(route));
-  const back=route==='invitation'||/^(login|signup|reset|employer)/.test(route)?'home':/^(role|invite|candidate)/.test(route)?'employer':'student';
-  $('#return').href='#'+back;
+  const back=reportContext?'candidates':route==='invitation'||/^(login|signup|reset|employer)/.test(route)?'home':/^(role|invite|candidate)/.test(route)?'employer':'student';
+  $('#return').href='#'+(reportContext ? candidateRoute('candidates', reportContext, candidateSort(params)) : back);
   const backLink = $('#return');
-  const label = {home:'Home',student:'Student dashboard',employer:'Employer dashboard'}[back];
+  const label = {home:'Home',student:'Student dashboard',employer:'Employer dashboard',candidates:'All candidates'}[back];
   backLink.title = label;
   backLink.setAttribute('aria-label',label);
   backLink.innerHTML = back === 'home'
@@ -225,8 +327,11 @@ function render(){
     : label;
   const invalidViva = ['verified','session','share'].includes(route) && params.size && !readInvitation(params);
   panel.innerHTML=['home','student'].includes(route)?'':invalidViva ? invitationScreen(params) : content(route, params);
-  const heading = panel.querySelector('h1');
-  if (heading) { heading.tabIndex = -1; heading.focus({preventScroll:true}); }
+  const focusTarget = panel.querySelector(sortFocused ? '#candidate-sort' : 'h1');
+  if (focusTarget) {
+    if (!sortFocused) focusTarget.tabIndex = -1;
+    focusTarget.focus({preventScroll:true});
+  }
   clearInterval(timer);
   if(route==='mock'){
     let seconds=6*60+24;
@@ -259,6 +364,12 @@ document.addEventListener('click',event=>{
 
   }
 });
+panel.addEventListener('change', event => {
+  if (event.target.id !== 'candidate-sort') return;
+  const {params} = parseRoute();
+  const post = candidateContext(params);
+  if (post) go(candidateRoute('candidates', post, event.target.value));
+});
 panel.addEventListener('submit',event=>{
   event.preventDefault();
   const form=event.target;
@@ -289,8 +400,6 @@ panel.addEventListener('submit',event=>{
       }
       const post = {id: String(rolePosts.length + 1), role: name, skills: selected, requirements: data.get('requirements').trim()};
       rolePosts.push(post);
-      role = name;
-      skills = [...selected];
       go('invite?id=' + post.id);
       break;
     }
