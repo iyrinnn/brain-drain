@@ -1,6 +1,9 @@
 const $ = selector => document.querySelector(selector);
 const panel = $('#screen');
 let language = 'English';
+let role = 'Backend Intern';
+let skills = ['Database design','API design'];
+const options = ['Database design','API design','Caching','Authentication'];
 const questions = ['Why did you choose PostgreSQL for this project?', 'What would change if traffic increased tenfold?', 'What alternative did you consider?'];
 const answers = ['', '', ''];
 const safe = value => value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
@@ -26,7 +29,11 @@ function content(route) {
     case 'login': return arg ? account(arg,false) : '<h1>Log in</h1>'+link('login-student','Student →')+link('login-employer','Employer →');
     case 'signup': return account(arg,true);
     case 'reset': return '<h1>Reset password</h1><p>Preview the reset flow with a sample email.</p><form id="reset">'+field('Email','email')+'<button>Request reset link</button></form>'+link('login-'+arg,'Back to login');
-    case 'employer': return '<h1>Employer dashboard</h1>'+link('home','Log out');
+    case 'employer': return '<h1>Employer dashboard</h1>'+link('role','Define a role')+link('candidates','Review candidates')+link('login','Switch role')+link('home','Log out');
+    case 'role': return '<h1>Define a role</h1><form id="role"><label>Role name<input required name="role" value="'+safe(role)+'"></label><strong>Required skills</strong>'+options.map(x=>'<label><input type="checkbox" name="skill" value="'+x+'" '+(skills.includes(x)?'checked':'')+'> '+x+'</label>').join('')+'<button>Generate invite link</button></form>';
+    case 'invite': return '<h1>'+safe(role)+'</h1><p>'+skills.join(' · ')+'</p><label>Local demo invite<input readonly value="'+safe(location.href.split('#')[0]+'#verified')+'"></label>'+link('verified','Preview invitation')+link('candidates','View candidates');
+    case 'candidates': return '<h1>Candidates</h1><p>'+safe(role)+' · Sample matches</p>'+['Irin · 92%','Omer · 81%','Rashik · 74%'].map((x,i)=>link('candidate-'+i,x)).join('');
+    case 'candidate': return '<h1>'+['Irin','Omer','Rashik'][n]+'</h1><p>Sample match report</p>'+skills.map((x,i)=>'<p>'+x+' — '+['Strong','Partial','Needs practice'][(i+n)%3]+'</p>').join('')+link('candidates','All candidates');
     case 'mock': return '<p>Mock viva · '+language+' · '+(n+1)+' of 3</p><h1>'+questions[n]+'</h1><form id="answer"><label>Your answer<textarea required>'+safe(answers[n])+'</textarea></label><button>'+(n===2?'Review answers':'Next question')+'</button></form>';
     case 'report': return '<h1>Review your answers</h1>'+questions.map((q,i)=>'<h3>'+q+'</h3><p>'+safe(answers[i])+'</p>').join('')+link('drills','Practice trade-offs');
     case 'practice': return '<h1>Practice arena</h1><p>Explore brain-drain</p>'+['React','Node.js','PostgreSQL'].map((x,i)=>'<details><summary>'+x+'</summary><p>'+['How would you handle a failed booking in the interface?','How does the API handle simultaneous requests?','Which constraint prevents duplicate bookings?'][i]+'</p><textarea aria-label="Practice answer" placeholder="Explain your approach"></textarea></details>').join('');
@@ -74,6 +81,7 @@ panel.addEventListener('submit',event=>{
   switch(form.id){
     case 'account': form.reset();go(arg);break;
     case 'reset': form.textContent='This is where a reset email would be sent. No email was sent.';break;
+    case 'role': role=data.get('role');skills=data.getAll('skill');go('invite');break;
     case 'answer': {
       const i=Number(arg)||0;
       answers[i]=form.querySelector('textarea').value;
