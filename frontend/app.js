@@ -2,6 +2,12 @@ const $ = selector => document.querySelector(selector);
 const panel = $('#screen');
 let language = 'English';
 const options = ['Database design','API design','Caching','Authentication'];
+const drillChoices = [
+  {name: 'External merge sort', explanation: 'This approach handles data larger than memory by sorting smaller batches and merging them from disk.'},
+  {name: 'In-memory quicksort', explanation: 'In-memory quicksort requires the data to fit in RAM. It does not solve this scenario’s memory limit.'},
+  {name: 'Bubble sort', explanation: 'Bubble sort needs too many comparisons for 50 million records and does not address how to process data beyond available memory.'},
+  {name: 'Load everything into an array', explanation: 'Loading all records into an array exceeds the available memory before sorting can begin.'}
+];
 const safe = value => value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
 // Role posts live only in this tab. Shared invitations carry their own details.
 const rolePosts = [];
@@ -331,7 +337,12 @@ function content(route, params = new URLSearchParams()) {
         feedback.strongAnswer.map(x=>'<li>'+x+'</li>').join('')+'</ul></section>'+
       '<a class="choice practise" href="#drills">Practise this weakness →</a>';
     case 'practice': return '<h1>Practice arena</h1><p>Explore brain-drain</p>'+['React','Node.js','PostgreSQL'].map((x,i)=>'<details><summary>'+x+'</summary><p>'+['How would you handle a failed booking in the interface?','How does the API handle simultaneous requests?','Which constraint prevents duplicate bookings?'][i]+'</p><textarea aria-label="Practice answer" placeholder="Explain your approach"></textarea></details>').join('');
-    case 'drills': return '<p class="target-tag">Targets your weak area: Scale · from your mock viva</p><h1>How would you sort 50 million records that exceed available memory?</h1><form id="drill">'+['External merge sort','In-memory quicksort','Bubble sort','Load everything into an array'].map(x=>'<label><input required type="radio" name="method"> '+x+'</label>').join('')+'<label>Why?<textarea required></textarea></label><button>Compare reasoning</button></form>';
+    case 'drills': return '<p class="target-tag">Targets your weak area: Scale · from your mock viva</p><h1>How would you sort 50 million records that exceed available memory?</h1>' +
+      '<form id="drill"><fieldset class="drill-options"><legend>Choose an approach</legend>' + drillChoices.map((choice, index) =>
+        '<label><input required type="radio" name="method" value="' + index + '"> ' + choice.name + '</label>').join('') +
+      '</fieldset><label for="drill-reason">Why?<textarea id="drill-reason" name="reason" required aria-describedby="drill-hint"></textarea></label>' +
+      '<p id="drill-hint" class="demo-note">Explain how your approach handles the memory limit. This demo compares your choice with a sample explanation; it does not grade your writing.</p>' +
+      '<button>Compare reasoning</button></form><section id="drill-feedback" class="drill-feedback" aria-labelledby="drill-result" hidden></section>';
     case 'verified': return '<h1>Verified viva</h1>' +
       (params.size ? '<p>Assessment for <strong>' + safe(readInvitation(params).role) + '</strong></p>' : '') +
       '<p>Enter the OTP sent to your proctor. Your proctor will provide the code when you’re ready to begin.</p>' +
@@ -417,6 +428,12 @@ document.addEventListener('click',event=>{
 
   }
 });
+panel.addEventListener('input', event => {
+  if (!event.target.closest('#drill')) return;
+  $('#drill-reason').setCustomValidity('');
+  $('#drill-feedback').hidden = true;
+  $('#drill button').textContent = 'Compare reasoning';
+});
 panel.addEventListener('change', event => {
   if (event.target.id === 'share-company') {
     const {params} = parseRoute();
@@ -473,7 +490,31 @@ panel.addEventListener('submit',event=>{
       go('invite?id=' + post.id);
       break;
     }
-    case 'drill': form.querySelector('button').textContent='Review again';if(!form.querySelector('output'))form.insertAdjacentHTML('beforeend','<output>External merge sort sorts smaller batches in memory, writes them to disk, then merges them. The trade-off is extra disk I/O.</output>');break;
+    case 'drill': {
+      const reason = data.get('reason').trim();
+      if (!reason) {
+        $('#drill-reason').setCustomValidity('Explain why you chose this approach.');
+        $('#drill-reason').reportValidity();
+        break;
+      }
+      const choice = drillChoices.find((choice, index) => String(index) === data.get('method'));
+      if (!choice) break;
+      const correct = choice === drillChoices[0];
+      const result = $('#drill-feedback');
+      result.innerHTML = '<h2 id="drill-result" tabindex="-1">' + (correct ? 'Correct choice: external merge sort' : 'Reconsider your approach') +
+        '</h2><p><strong>Your choice:</strong> ' + choice.name + '</p><p>' + choice.explanation + '</p>' +
+        '<h3>Why external merge sort fits</h3><p>Read batches that fit in memory, sort each batch, and write it to disk. ' +
+        'Then merge the sorted batches using limited memory. The trade-off is extra disk I/O and temporary storage.</p>' +
+        '<h3>Your reasoning</h3><p class="drill-reasoning"></p><h3>Compare your explanation</h3>' +
+        '<p>Did you explain the memory limit, sorting in batches, merging, and the disk I/O trade-off? ' +
+        'Compare those points with your answer, then revise it if anything is missing.</p>';
+      result.querySelector('.drill-reasoning').textContent = reason;
+      result.hidden = false;
+      form.querySelector('button').textContent = 'Compare again';
+      $('#drill-result').focus({preventScroll: true});
+      result.scrollIntoView({block: 'nearest'});
+      break;
+    }
     case 'otp':go('session'+vivaSuffix);break;
     case 'session':go('share'+vivaSuffix);break;
   }

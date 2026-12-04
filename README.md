@@ -57,6 +57,11 @@ All candidate scores and observations are fixed frontend sample data. Overall ma
 - The start screen explains the proctor OTP and assessment rules: timed, one attempt, and no retries.
 - Enter sample code `123456` to open the demo session. No OTP is delivered; time and attempt restrictions are illustrative and are not enforced.
 
+**Judgement drills**
+- Choose one of four approaches and explain your reasoning before comparing.
+- Feedback identifies whether the selected option fits, explains its limitations or strengths, and describes external merge sort’s memory and disk trade-offs.
+- Your written reasoning is shown alongside a self-review prompt. It is not automatically graded. Editing the answer hides the previous comparison until you submit again.
+
 Role posts are cleared on refresh, but previously copied invitations still work because their details are embedded in the URL fragment. Use the hosted static site URL when sharing across devices. Clipboard copying requires browser support and permission; if unavailable, the link is selected for manual copying. Invitations are editable demo links, with no access control or verification.
 
 ## Project structure

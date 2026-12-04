@@ -594,6 +594,20 @@ body, .dashboard, .dash-header { background:var(--paper); }
   .invitation-next {padding-inline:16px}
 }
 
+/* Judgement drill comparison */
+#screen .drill-options {display:grid;gap:14px;min-width:0;margin:0;padding:18px;border:1px solid var(--oatmeal);border-radius:12px}
+.drill-options legend {padding:0 6px;font-weight:700}
+#screen .drill-options label {display:flex;align-items:flex-start;gap:10px;font-size:16px;font-weight:500}
+.drill-options input {flex-shrink:0;margin-top:3px}
+#screen #drill-hint {margin:0}
+.drill-feedback {margin-top:28px;padding-top:24px;border-top:1px solid var(--oatmeal)}
+#screen .drill-feedback h2 {margin:0 0 16px;font-size:24px}
+.drill-feedback h3 {margin:24px 0 8px;font-size:18px}
+.drill-feedback p {margin:0 0 12px}
+.drill-reasoning {white-space:pre-wrap}
+#screen #drill-result:focus {outline:none}
+#screen #drill :is(input,textarea,button):focus-visible {outline:3px solid var(--rust);outline-offset:3px}
+
 /* Demo report consent and access management */
 #screen #share-report {gap:12px;margin-top:24px}
 #screen #share-company {width:100%;min-height:48px;padding:12px;border:1px solid var(--oatmeal);border-radius:10px;background:var(--surface);color:black;font:inherit}
