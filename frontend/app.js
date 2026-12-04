@@ -17,10 +17,32 @@ const sampleCode = {
     '  starts_at  TIMESTAMPTZ NOT NULL,',
     '  UNIQUE (room_id, starts_at)',
     ');'
+  ]],
+  pool: ['server/db.js', [
+    "import pg from 'pg';",
+    '',
+    '// Shared connection pool for every request',
+    'export const pool = new pg.Pool({ max: 10 });'
   ]]
 };
 const vivaQuestion = 'Why did you choose PostgreSQL over MongoDB here?';
 const banglaSwitch = '<span lang="bn">আর unique constraint থাকায় database নিজেই double booking আটকে দেয়, তাই app-এ আলাদা check লিখতে হয়নি।</span>';
+const feedback = {
+  skills: [['Alternatives',8,'Strong'],['Trade-offs',7,'Strong'],['Scale',4,'Weak'],['Security',6,'Partial'],['AI judgement',7,'Partial']],
+  moments: [
+    {level:'strong', label:'Strong · Alternatives', title:'Used a unique constraint so the database itself blocks double bookings', time:'00:06',
+     ask:vivaQuestion, quote:'Bookings need strict consistency: one room, one slot, one booking. '+banglaSwitch, code:'schema', line:7},
+    {level:'weak', label:'Weak · Scale', title:'Missed the real bottleneck when traffic grows 100×', time:'05:12',
+     ask:'Traffic grows 100×. What breaks first?', quote:'We’d add more servers behind a load balancer.', code:'pool', line:4}
+  ],
+  strongAnswer: [
+    'The pool allows only 10 database connections, so requests start queuing there long before the servers run out.',
+    'Connection pooling with PgBouncer, or tuning <code>max</code> to what PostgreSQL can handle.',
+    'An index on <code>(room_id, starts_at)</code> so availability checks stay fast as bookings grow.',
+    'Caching room availability, since reads far outnumber bookings.',
+    'A load test to find the real limit instead of guessing.'
+  ]
+};
 const codeBlock = (key, marked) => {
   const [file, lines] = sampleCode[key];
   return '<figure class="code-panel"><figcaption>'+file+'</figcaption><pre>'+
@@ -67,9 +89,20 @@ function content(route) {
       '</ol><div class="viva-controls"><button class="mic" type="button" aria-pressed="false">'+micIcon+'<span>Tap to answer</span></button>'+
       '<a class="choice finish" href="#report">Finish viva → See feedback</a></div></div>'+
       '<aside class="viva-code" aria-label="Related code">'+codeBlock('schema',[4,5,6,7])+'<p class="code-note">The AI is asking about lines 4–7.</p></aside></div>';
-    case 'report': return '<h1>Feedback report</h1><p>The full feedback report is coming in the next update of this mockup.</p>'+link('student','Back to dashboard');
+    case 'report': return '<p class="kicker">Feedback report · Mock viva · Practice, private to you</p>'+
+      '<h1>Clear reasoning about your data. Scale needs work.</h1>'+
+      '<h2>Score per skill</h2><ul class="skills">'+feedback.skills.map(([name,score,level])=>
+        '<li class="'+level.toLowerCase()+'"><span class="skill-name">'+name+'</span><span class="bar" role="img" aria-label="'+score+' out of 10"><i style="width:'+score*10+'%"></i></span>'+
+        '<b>'+score+'/10</b><span class="lvl">'+level+'</span></li>').join('')+'</ul>'+
+      '<h2>Key moments</h2><p class="hint">Open a moment to see your answer and the code it refers to.</p>'+feedback.moments.map((m,i)=>
+        '<details class="moment '+m.level+'"'+(i?' open':'')+'><summary><span class="moment-label">'+m.label+'</span><span class="moment-title">'+m.title+'</span>'+
+        '<span class="moment-chips"><span class="chip">Transcript '+m.time+'</span><span class="chip">'+sampleCode[m.code][0]+' · line '+m.line+'</span></span></summary>'+
+        '<div class="moment-body"><p class="moment-ask"><b>AI:</b> '+m.ask+'</p><blockquote><b>You:</b> '+m.quote+'</blockquote>'+codeBlock(m.code,[m.line])+'</div></details>').join('')+
+      '<section class="strong-answer"><h2>A strong answer would cover…</h2><p>For “'+feedback.moments[1].ask+'”</p><ul>'+
+        feedback.strongAnswer.map(x=>'<li>'+x+'</li>').join('')+'</ul></section>'+
+      '<a class="choice practise" href="#drills">Practise this weakness →</a>';
     case 'practice': return '<h1>Practice arena</h1><p>Explore brain-drain</p>'+['React','Node.js','PostgreSQL'].map((x,i)=>'<details><summary>'+x+'</summary><p>'+['How would you handle a failed booking in the interface?','How does the API handle simultaneous requests?','Which constraint prevents duplicate bookings?'][i]+'</p><textarea aria-label="Practice answer" placeholder="Explain your approach"></textarea></details>').join('');
-    case 'drills': return '<h1>How would you sort 50 million records that exceed available memory?</h1><form id="drill">'+['External merge sort','In-memory quicksort','Bubble sort','Load everything into an array'].map(x=>'<label><input required type="radio" name="method"> '+x+'</label>').join('')+'<label>Why?<textarea required></textarea></label><button>Compare reasoning</button></form>';
+    case 'drills': return '<p class="target-tag">Targets your weak area: Scale · from your mock viva</p><h1>How would you sort 50 million records that exceed available memory?</h1><form id="drill">'+['External merge sort','In-memory quicksort','Bubble sort','Load everything into an array'].map(x=>'<label><input required type="radio" name="method"> '+x+'</label>').join('')+'<label>Why?<textarea required></textarea></label><button>Compare reasoning</button></form>';
     case 'verified': return '<h1>Verified viva</h1><p>Timed · One attempt · No retries</p><form id="otp"><label>Proctor code<input required pattern="123456" inputmode="numeric" title="Use demo code 123456"></label>Demo code 123456<button>Open sample session</button></form>';
     case 'session': return '<h1>Explain one design decision you would reconsider.</h1><form id="session"><textarea required aria-label="Your answer"></textarea><button>Finish sample session</button></form>';
     case 'share': return '<h1>Share your report with Cefalo?</h1><label><input type="checkbox"> Allow access in this demo</label>'+link('student','Done');
@@ -82,6 +115,7 @@ function render(){
   const route=location.hash.slice(1)||'home';
   $('#flow').classList.toggle('auth-page', /^(login|signup|reset)(-|$)/.test(route));
   $('#flow').classList.toggle('wide', route==='mock');
+  $('#flow').classList.toggle('medium', route==='report');
   $('#landing').classList.toggle('hidden',route!=='home');
   $('#student').classList.toggle('hidden',route!=='student');
   $('#flow').classList.toggle('hidden',['home','student'].includes(route));
