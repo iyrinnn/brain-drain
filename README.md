@@ -53,6 +53,10 @@ All candidate scores and observations are fixed frontend sample data. Overall ma
 - See companies with access and use **Revoke access** to remove an individual company. Duplicate grants are disabled.
 - Access is simulated separately for each role report and remains in memory while navigating in the same tab. Refreshing clears it. No report is sent and no real permissions change.
 
+**Verified viva start**
+- The start screen explains the proctor OTP and assessment rules: timed, one attempt, and no retries.
+- Enter sample code `123456` to open the demo session. No OTP is delivered; time and attempt restrictions are illustrative and are not enforced.
+
 Role posts are cleared on refresh, but previously copied invitations still work because their details are embedded in the URL fragment. Use the hosted static site URL when sharing across devices. Clipboard copying requires browser support and permission; if unavailable, the link is selected for manual copying. Invitations are editable demo links, with no access control or verification.
 
 ## Project structure

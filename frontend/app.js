@@ -332,7 +332,17 @@ function content(route, params = new URLSearchParams()) {
       '<a class="choice practise" href="#drills">Practise this weakness →</a>';
     case 'practice': return '<h1>Practice arena</h1><p>Explore brain-drain</p>'+['React','Node.js','PostgreSQL'].map((x,i)=>'<details><summary>'+x+'</summary><p>'+['How would you handle a failed booking in the interface?','How does the API handle simultaneous requests?','Which constraint prevents duplicate bookings?'][i]+'</p><textarea aria-label="Practice answer" placeholder="Explain your approach"></textarea></details>').join('');
     case 'drills': return '<p class="target-tag">Targets your weak area: Scale · from your mock viva</p><h1>How would you sort 50 million records that exceed available memory?</h1><form id="drill">'+['External merge sort','In-memory quicksort','Bubble sort','Load everything into an array'].map(x=>'<label><input required type="radio" name="method"> '+x+'</label>').join('')+'<label>Why?<textarea required></textarea></label><button>Compare reasoning</button></form>';
-    case 'verified': return (params.size ? '<p class="kicker">'+safe(readInvitation(params).role)+'</p>' : '')+'<h1>Verified viva</h1><p>Demo only · Enter the sample code to preview a viva.</p><form id="otp"><label>Proctor code<input required pattern="123456" inputmode="numeric" title="Use demo code 123456"></label>Demo code 123456<button>Open sample session</button></form>';
+    case 'verified': return '<h1>Verified viva</h1>' +
+      (params.size ? '<p>Assessment for <strong>' + safe(readInvitation(params).role) + '</strong></p>' : '') +
+      '<p>Enter the OTP sent to your proctor. Your proctor will provide the code when you’re ready to begin.</p>' +
+      '<h2>Assessment rules</h2><ul><li><strong>Timed:</strong> complete the viva within the session time limit.</li>' +
+      '<li><strong>One attempt:</strong> submit your answers in a single session.</li>' +
+      '<li><strong>No retries:</strong> you cannot restart a submitted assessment.</li></ul>' +
+      '<p class="demo-note" id="proctor-demo">Prototype: sample data. No OTP is sent. Use demo code <strong>123456</strong>. ' +
+      'The time limit and attempt restrictions are illustrative and are not enforced in this demo.</p>' +
+      '<form id="otp"><label for="proctor-code">Proctor OTP<input id="proctor-code" name="proctorCode" required ' +
+      'pattern="123456" inputmode="numeric" autocomplete="one-time-code" maxlength="6" ' +
+      'aria-describedby="proctor-demo" title="Use demo code 123456"></label><button>Open sample session</button></form>';
     case 'session': return (params.size ? '<p class="kicker">'+safe(readInvitation(params).role)+'</p>' : '')+'<h1>Explain one design decision you would reconsider.</h1><p>Sample session · Your answer stays in this demo.</p><form id="session"><textarea required aria-label="Your answer"></textarea><button>Finish sample session</button></form>';
     case 'share': return sharingScreen(params);
     default: return link('home','Return home');
