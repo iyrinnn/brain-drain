@@ -285,3 +285,25 @@ body :is(.role-button.primary,.viva-demo,.mock-card,.side-item.active,
   .jukti-symbol {width:34px;height:34px}
   .brand .jukti-name:nth-child(2) {font-size:23px}
 }
+
+@media (max-width:580px) {
+  .landing .wrap { width:calc(100% - 40px); }
+  .landing .nav { height:64px; }
+  .landing .login-trigger { padding:10px 18px; font-size:16px; }
+  .landing .hero { grid-template-columns:minmax(0,1fr); padding:28px 0; gap:26px; }
+  .landing .hero h1 { font-size:clamp(36px,10.8vw,52px); line-height:1.06; margin-bottom:16px; }
+  .landing .hero-desc { font-size:16px; line-height:1.48; margin-bottom:22px; }
+  .landing .entry-actions { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+  .landing .role-button { justify-content:center; gap:8px; padding:10px 6px; min-height:54px; }
+  .landing .role-button strong { font-size:16px; }
+  .landing .role-icon { width:24px; height:24px; font-size:23px; background:transparent; }
+  .landing .arrow { display:none; }
+  .login-prefix { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+  .landing .viva-demo { width:100%; padding:20px; border-radius:18px; box-shadow:4px 4px 0 var(--blue); }
+  .session-title { font-size:16px; gap:10px; }
+  .session-title svg { width:24px; height:24px; }
+  .landing .viva-demo .prompt { font-size:21px; line-height:1.28; margin:16px 0; }
+  .answer { padding-top:15px; gap:10px; }
+  .answer span { width:28px; height:28px; }
+  .answer p { font-size:15px; line-height:1.45; margin:0; }
+}
