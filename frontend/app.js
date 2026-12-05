@@ -3,16 +3,16 @@
 const $ = selector => document.querySelector(selector);
 const panel = $('#screen');
 const safe = value => String(value ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
-const link = (route, label, style = 'button') => `<a class="${style}" href="#${safe(route)}">${label}</a>`;
+const link = (route, label, style = 'choice') => `<a class="${style}" href="#${safe(route)}">${label}</a>`;
 const words = (English, Bangla, Mixed) => ({English, Bangla, Mixed});
 const languages = ['English', 'Bangla', 'Mixed'];
 const languageLabel = value => value === 'Bangla' ? 'বাংলা' : value === 'Mixed' ? 'Bangla + English' : 'English';
 const languageTag = value => value === 'Bangla' ? 'bn' : value === 'Mixed' ? 'bn' : 'en';
 const selectOptions = (values, selected) => values.map(([value, label]) => `<option value="${safe(value)}"${value === selected ? ' selected' : ''}>${safe(label)}</option>`).join('');
 const skills = ['Database design', 'API design', 'Caching', 'Authentication'];
-const chips = values => `<ul class="skill-chips">${values.map(value => `<li>${safe(value)}</li>`).join('')}</ul>`;
+const chips = values => `<ul class="role-skills skill-chips">${values.map(value => `<li>${safe(value)}</li>`).join('')}</ul>`;
 const level = score => score >= 80 ? 'strong' : score >= 50 ? 'partial' : 'weak';
-const meter = (score, label) => `<div class="meter ${level(score)}" role="meter" aria-label="${safe(label)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${score}"><span style="width:${score}%"></span></div>`;
+const meter = (score, label) => `<div class="match-meter ${level(score)}" role="meter" aria-label="${safe(label)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${score}"><span style="width:${score}%"></span></div>`;
 const sampleSource = [
   "const slotKey = room.id + ':' + selectedTime;",
   'const canBook = availableSlots.includes(slotKey);',
@@ -21,7 +21,8 @@ const sampleSource = [
   "  showMessage('Choose another time slot.');",
   '}'
 ].join('\n');
-const sampleCode = `<figure class="code-panel"><figcaption>Sample only · src/booking.js</figcaption><pre><code>${safe(sampleSource)}</code></pre></figure>`;
+const micIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0z M5 11v1a7 7 0 0 0 14 0v-1 M12 19v3"/></svg>';
+const sampleCode = `<figure class="code-panel"><figcaption>Sample only · src/booking.js</figcaption><pre><code>${sampleSource.split('\n').map((line, index) => `<span class="code-line"><span class="ln">${index + 1}</span>${safe(line)}</span>`).join('')}</code></pre></figure>`;
 
 const companies = [
   {id: 'meghna', name: 'Meghna Labs', tagline: 'Reliable products, clear trade-offs.', priorities: ['Data consistency and dependable APIs', 'Explaining alternatives before choosing', 'Practical failure handling'], focus: 'Database design'},
@@ -113,6 +114,7 @@ let sequence = 0;
 let roleSequence = 0;
 let candidateRepository = null;
 let latestPractice = null;
+let preferredLanguage = 'English';
 const parseRoute = () => {
   const hash = location.hash.slice(1) || 'home';
   const separator = hash.indexOf('?');
@@ -126,52 +128,71 @@ const roleById = id => roles.find(role => role.id === id);
 const companyById = id => companies.find(company => company.id === id) || companies[0];
 const sessionRoute = session => (session.mode === 'screening' ? 'screening-report' : 'practice-report') + '?id=' + session.id;
 const roleRoute = (page, role, extra = {}) => page + '?' + new URLSearchParams({role: role.id, ...extra}).toString();
-function workspace(mode, current) {
-  const company = mode === 'screening';
-  const navLink = (route, label, active) => `<a href="#${route}"${active ? ' aria-current="page"' : ''}>${label}</a>`;
-  return `<nav class="workspace-nav" aria-label="Workspace navigation"><span class="workspace-name">${company ? 'Company workspace / B2B' : 'Candidate workspace / B2C'}</span>${navLink(company ? 'employer' : 'candidate', 'Overview', current === 'overview')}${navLink(company ? 'role' : 'mock-setup', company ? 'Create role' : 'Mock interview', current === 'setup')}${navLink('home', 'Switch workspace ↗')}</nav>`;
+function workspace() {
+  // The original UI uses its shared top navigation and candidate sidebar.
+  return '';
 }
 function missing(message, mode = 'screening') {
-  return `${workspace(mode)}<div class="page-heading"><div><span class="eyebrow">Demo state</span><h1>This demo isn’t available.</h1><p class="intro">${safe(message)}</p></div></div>${link(mode === 'screening' ? 'employer' : 'mock-setup', mode === 'screening' ? 'Back to company workspace' : 'Set up a mock interview')}`;
+  return `<p class="kicker">Demo state</p><h1>This demo isn’t available.</h1><p>${safe(message)}</p>${link(mode === 'screening' ? 'employer' : 'mock-setup', mode === 'screening' ? 'Back to company workspace' : 'Set up a mock interview')}`;
 }
 function homeScreen() {
-  return `<section class="hero"><div><span class="eyebrow">Technical interviews, with room for your language</span><h1>Good thinking.<br>In your<br><em>own words.</em></h1><p class="intro">A better first conversation. Help companies screen technical talent, and help candidates practise with the code they’ve built.</p><div class="actions">${link('employer', 'For companies <span aria-hidden="true">↗</span>')}${link('candidate', 'Practise interviews <span aria-hidden="true">↗</span>', 'button secondary')}</div><p class="language-caption"><strong>বাংলা · English · A little of both.</strong><br>Let technical reasoning lead the conversation.</p></div><aside class="preview-card" aria-label="Scripted mixed-language interview preview"><div class="preview-top"><span>THE FIRST CONVERSATION</span><span class="badge">Scripted preview</span></div><h2>“Two people book the same slot.<br>What happens next?”</h2><div class="preview-answer"><span class="preview-avatar" aria-hidden="true">I</span><p lang="bn">Frontend-এর check একা যথেষ্ট না। Database-এ unique constraint রাখব, যাতে double booking না হয়।</p></div><div class="preview-bottom">Clear reasoning. Language can flow naturally.</div></aside></section><section class="grid-two pathway-grid" aria-label="Two ways to use Jukti"><article class="card pathway"><span class="eyebrow">01 / For companies</span><h2>Give interviewers<br>their time back.</h2><p>Preview an AI-led initial screening at your office. Set the role, hear the candidate’s thinking, and give your hiring team a structured report to review.</p><div class="pathway-steps">Role & skills → On-site interview → Screening report</div><div class="actions">${link('employer', 'Explore company screening →', 'text-link')}</div></article><article class="card pathway"><span class="eyebrow">02 / For candidates</span><h2>Your code.<br>Your next interview.</h2><p>Connect a repository and rehearse with questions about your decisions, shaped by a sample company’s interview priorities.</p><div class="pathway-steps">Repository → Company-style practice → Feedback</div><div class="actions">${link('candidate', 'Explore interview practice →', 'text-link')}</div></article></section><section class="principle"><h2>Understand the idea behind the answer.</h2><p>The proposed fine-tuned model would understand Bangla, English, and mixed speech. This frontend demonstrates that experience with authored transcripts and sample reports. No live AI or speech processing runs here.</p></section>`;
+  return '';
 }
 function repositoryOverview(repo) {
   if (!repo) return '<p class="muted">Connect a repository in interview setup to preview questions about your code.</p>';
   return `<div class="repo-connected"><span class="repo-status">✓ Connected for this demo</span><h3>${safe(repo.label)}</h3><p>${repo.source === 'sample' ? 'Sample booking project · React · Node.js · PostgreSQL' : 'URL saved as a label only. The overview and code are the fixed sample booking project, not an analysis of your repository.'}</p><p>Sample context: a room-booking interface, availability reads, and competing booking requests.</p></div>`;
 }
 function candidateDashboard() {
-  const completed = [...sessions.values()].filter(session => session.mode === 'practice' && session.completed);
-  return `${workspace('practice', 'overview')}<div class="page-heading"><div><span class="eyebrow">Your next step, practised</span><h1>Bring your code.<br>Build your confidence.</h1><p class="intro">Practise explaining decisions in Bangla, English, or both. Get ready for the way a company thinks.</p></div><span class="badge">Private practice · B2C</span></div><div class="grid-two"><section class="card feature-card"><span class="eyebrow">Company-style mock interviews</span><h2>One repository.<br>A new perspective.</h2><p>Choose a sample company, connect your repository, and work through three questions about your code and your thinking.</p>${link('mock-setup', 'Set up a mock interview ↗', 'button warm')}</section><section class="card"><div class="card-heading"><h2>Your repository</h2><span class="badge">Simulated connection</span></div>${repositoryOverview(candidateRepository)}${sampleCode}<div class="actions">${link('mock-setup', candidateRepository ? 'Change repository →' : 'Connect in setup →', 'text-link')}</div></section><section class="card tool-card"><div><h3>Repository practice</h3><p>Explore decisions in the sample booking project.</p></div>${link('practice', 'Explore ↗', 'button secondary small')}</section><section class="card tool-card"><div><h3>Judgement drills</h3><p>Compare approaches and explain the trade-offs.</p></div>${link('drills', 'Try a drill ↗', 'button secondary small')}</section></div>${completed.length ? `<section class="report-section"><h2>Your practice sessions</h2><div class="grid-two">${completed.map(session => `<article class="card"><span class="eyebrow">Completed demo</span><h3>${safe(session.company.name)}</h3><p class="muted">${safe(session.roleName)} · ${languageLabel(session.language)}</p><div class="actions">${link(sessionRoute(session), 'View private feedback →', 'button secondary small')}</div></article>`).join('')}</div></section>` : ''}<p class="demo-note">Practice stays private in this tab. Repository connections, interviews, and feedback are simulated. Refreshing clears your progress.</p>`;
+  const card = $('#student .repo-card');
+  card.querySelector('h2').textContent = candidateRepository?.label || 'Your repository';
+  card.querySelector('.repo-status').textContent = candidateRepository ? '✓ Demo connection' : 'Not connected';
+  card.querySelector('.technologies').textContent = candidateRepository ? 'Sample context · React · Node.js · PostgreSQL' : 'Connect your repo in mock interview setup';
+  const language = drafts.get('practice')?.language || preferredLanguage;
+  document.querySelectorAll('[data-language]').forEach(button => {
+    button.classList.toggle('selected', button.dataset.language === language);
+    button.setAttribute('aria-pressed', String(button.dataset.language === language));
+  });
+  return '';
 }
 function screeningCompletions(roleId) {
   return [...sessions.values()].filter(session => session.mode === 'screening' && session.completed && session.roleId === roleId);
 }
 function companyDashboard() {
-  const count = [...sessions.values()].filter(session => session.mode === 'screening' && session.completed).length;
-  return `${workspace('screening', 'overview')}<div class="page-heading"><div><span class="eyebrow">Initial screening, at your office</span><h1>Less screening time.<br>More useful conversations.</h1><p class="intro">Let candidates explain their thinking first. Give your interviewers a structured starting point for the next round.</p></div>${link('role', '+ Create role')}</div><div class="metric-strip"><div class="metric"><strong>${roles.length}</strong><span>Demo roles</span></div><div class="metric"><strong>${count}</strong><span>Sessions completed in this tab</span></div><div class="metric"><strong>3</strong><span>Questions per demo interview</span></div></div><div class="card-heading"><h2>Your screening roles</h2><span class="badge">Company-run · On-site</span></div><div class="grid-two">${roles.map(role => `<article class="card role-card"><div class="role-top"><span class="badge">${role.seeded ? 'Sample role' : 'Your demo role'}</span><span class="small muted">${screeningCompletions(role.id).length} completed here</span></div><h2>${safe(role.name)}</h2>${chips(role.skills)}<p class="role-requirements">${safe(role.requirements)}</p><div class="actions">${link(roleRoute('screening-setup', role), 'Start on-site screening ↗', 'button small')}${link(roleRoute('candidates', role), 'View candidates →', 'button secondary small')}</div></article>`).join('')}</div><p class="demo-note">Sample candidates are prepared examples. New sessions appear under their own role when completed. No invitations, recording, or automated hiring decisions are made.</p>`;
+  return `<div class="employer-heading"><div><p class="kicker">Employer workspace</p><h1>Find the thinking<br>behind the skills.</h1><p>Define a role. Run initial screening at your company, in the candidate’s language.</p></div>${link('role', '+ Create role', 'role-primary')}</div>
+    <div class="role-section-heading"><h2>Your role posts <span class="role-count">${roles.length}</span></h2>${link('candidates?role=backend', 'Sample candidates ↗', '')}</div>
+    <div class="role-posts">${roles.map(role => `<article class="role-post role-card"><div class="post-byline"><span class="employer-avatar" aria-hidden="true">E</span><div><strong>Your employer workspace</strong><span>${role.seeded ? 'Sample role' : 'Demo role'} · On-site screening</span></div></div><h2>${safe(role.name)}</h2>${chips(role.skills)}<p class="role-requirements">${safe(role.requirements)}</p><p class="session-count">${screeningCompletions(role.id).length} screening sessions completed in this tab</p><div class="role-actions">${link(roleRoute('screening-setup', role), 'Start on-site screening ↗', 'role-primary')}${link(roleRoute('candidates', role), 'View candidates →', 'role-secondary')}</div></article>`).join('')}</div>
+    <p class="demo-note">Frontend demo · Role-led questions, simulated repository connections, and sample reports. Everything stays in this tab and resets on refresh.</p><div class="employer-account">${link('login', 'Switch role', '')}${link('home', 'Log out', '')}</div>`;
 }
 function roleForm() {
-  return `${workspace('screening', 'setup')}<div class="page-heading"><div><span class="eyebrow">Define the first conversation</span><h1>What matters for this role?</h1><p class="intro">Your required skills lead the screening. The candidate’s repository provides supporting context.</p></div></div><div class="setup-layout"><form id="role-form" class="card form-stack"><label for="role-name">Role name<input id="role-name" name="name" required maxlength="100" placeholder="e.g. Backend Intern"></label><fieldset aria-describedby="skills-hint role-error"><legend>Required skills</legend><p id="skills-hint" class="small muted">Choose at least one skill.</p><div class="skill-picker">${skills.map(skill => `<label><input type="checkbox" name="skill" value="${skill}">${skill}</label>`).join('')}</div></fieldset><label for="requirements">Additional requirements <span class="field-hint">Optional</span><textarea id="requirements" name="requirements" maxlength="1000" placeholder="What should candidates be ready to explain?"></textarea></label><p id="role-error" class="form-error" role="alert"></p><div class="actions"> <button class="button" type="submit">Create screening role →</button>${link('employer', 'Cancel', 'button secondary')}</div></form><aside class="card"><span class="eyebrow">At the company</span><h2>A focused first round.</h2><p class="intro">A staff member sets up the candidate at the company’s premises. The candidate connects a repository, chooses a language, and works through the interview.</p><p class="demo-note">Custom requirements are displayed as context only. Sample questions and scores use the selected skills; free text is not analysed.</p></aside></div>`;
+  return `<p class="kicker">A role, a few skills, a conversation</p><h1>Who are you looking for?</h1><p class="role-intro">Choose what matters before the candidate’s on-site screening.</p>
+    <form id="role-form"><label for="role-name">Role name <span class="field-hint">Required</span></label><input id="role-name" name="name" required maxlength="100" placeholder="e.g. Backend Intern" aria-describedby="role-error">
+    <fieldset class="skill-picker" aria-describedby="skills-hint role-error"><legend>Required skills</legend><p id="skills-hint">Choose at least one skill for this role.</p><div class="skill-options">${skills.map(skill => `<label><input type="checkbox" name="skill" value="${skill}"><span>${skill}</span></label>`).join('')}</div></fieldset>
+    <label for="requirements">Additional requirements <span class="field-hint">Optional</span></label><textarea id="requirements" name="requirements" maxlength="1000" placeholder="What should candidates be ready to explain?"></textarea><p id="role-error" class="form-error" role="alert"></p>
+    <div class="role-actions"><button type="submit">Create screening role →</button>${link('employer', 'Cancel', 'role-secondary')}</div></form><p class="demo-note">Demo only · Questions use the selected skills. Additional requirements are displayed as context, without automatic analysis.</p>`;
 }
 function setupContext(params, route) {
   const mode = route === 'screening-setup' ? 'screening' : 'practice';
   const role = mode === 'screening' ? roleById(params.get('role') || 'backend') : null;
   if (mode === 'screening' && !role) return null;
   const key = mode === 'practice' ? 'practice' : 'screening:' + role.id;
-  if (!drafts.has(key)) drafts.set(key, {name: '', company: companies[0].id, roleName: practiceRoles[0], language: 'Mixed', repoInput: mode === 'practice' && candidateRepository?.source === 'url' ? candidateRepository.url : '', repo: mode === 'practice' ? candidateRepository : null});
+  if (!drafts.has(key)) drafts.set(key, {name: '', company: companies[0].id, roleName: practiceRoles[0], language: preferredLanguage, repoInput: mode === 'practice' && candidateRepository?.source === 'url' ? candidateRepository.url : '', repo: mode === 'practice' ? candidateRepository : null});
   return {mode, role, key, draft: drafts.get(key)};
 }
 function companyProfile(company) {
-  return `<span class="sample-label">Fictional company · Illustrative priorities</span><h3>${safe(company.name)}</h3><p>${safe(company.tagline)}</p><ul>${company.priorities.map(priority => `<li>${safe(priority)}</li>`).join('')}</ul><p class="demo-note">These are authored examples, not verified questions or hiring criteria from an actual company.</p>`;
+  return `<h3>${safe(company.name)}</h3><p>${safe(company.tagline)}</p><ul>${company.priorities.map(priority => `<li>${safe(priority)}</li>`).join('')}</ul><p class="sample-label">Fictional company · Illustrative priorities and questions</p>`;
 }
 function setupScreen(params, route) {
   const context = setupContext(params, route);
   if (!context) return missing('This role no longer exists in the current tab. Refreshing clears custom roles.');
   const {mode, role, draft} = context;
   const screening = mode === 'screening';
-  return `${workspace(mode, screening ? null : 'setup')}<div class="page-heading"><div><span class="eyebrow">${screening ? 'Company-run / On-site screening' : 'Private practice / Mock interview'}</span><h1>${screening ? 'Set up the first conversation.' : 'Make practice feel relevant.'}</h1><p class="intro">${screening ? `Candidate screening for ${safe(role.name)}. Role requirements guide the questions; repository context brings them to life.` : 'Bring your repository, choose a sample company, and practise explaining the decisions behind your code.'}</p></div></div><div class="setup-layout"><form id="setup-form" class="card form-stack"><section class="setup-section"><h2><span class="section-number">01</span>${screening ? 'Candidate & role' : 'Company & role'}</h2>${screening ? `<label for="candidate-name">Candidate name<input id="candidate-name" name="name" value="${safe(draft.name)}" required maxlength="80" placeholder="Candidate’s name"></label>${chips(role.skills)}<p class="role-requirements">${safe(role.requirements)}</p>` : `<div class="form-row"><label for="company-select">Sample company<select id="company-select" name="company">${selectOptions(companies.map(company => [company.id, company.name]), draft.company)}</select></label><label for="practice-role">Technical role<select id="practice-role" name="roleName">${selectOptions(practiceRoles.map(name => [name, name]), draft.roleName)}</select></label></div>`}</section><section class="setup-section"><h2><span class="section-number">02</span>Connect a repository</h2><p class="small muted" id="repo-hint">Use a GitHub, GitLab, or Bitbucket repository URL, or try the sample. No repository is fetched or analysed.</p><div class="repo-controls"><label for="repo-url">Repository URL<input id="repo-url" name="repoInput" type="url" maxlength="300" value="${safe(draft.repoInput)}" placeholder="https://github.com/owner/repository" aria-describedby="repo-hint repo-error"></label><button class="button secondary" type="button" data-action="connect-repo">Connect demo</button></div><div class="repo-actions"><span class="muted">or</span><button type="button" class="text-link" data-action="sample-repo">Use sample repository →</button></div><p id="repo-error" class="form-error" role="alert"></p><div id="repo-overview" aria-live="polite">${draft.repo ? repositoryOverview(draft.repo) : ''}</div></section><section><h2 style="font-size:21px;margin-bottom:18px"><span class="section-number">03</span>Speak naturally</h2><label for="interview-language">Interview language<select id="interview-language" name="language">${selectOptions(languages.map(value => [value, languageLabel(value)]), draft.language)}</select><small>Questions and sample answers follow your language choice. Accent and English fluency are not scored.</small></label></section><p id="setup-error" class="form-error" role="alert"></p><div class="actions between">${link(screening ? 'employer' : 'candidate', 'Back to overview', 'button secondary')}<button class="button" type="submit">${screening ? 'Begin on-site screening' : 'Start mock interview'} →</button></div><p class="demo-note">Three questions · Scripted speech preview · No microphone needed<br>Setup and progress stay in this tab and reset on refresh.</p></form><aside class="setup-aside stack"><section class="card company-profile" id="company-profile">${screening ? `<span class="eyebrow">Role-led screening</span><h2>${safe(role.name)}</h2>${chips(role.skills)}<p>The hiring team reviews a sample skill breakdown, reasoning, answer excerpts, and follow-up questions.</p><p class="demo-note">This session takes place at the company. It does not require a proctor code.</p>` : companyProfile(companyById(draft.company))}</section><section class="card"><span class="eyebrow">Repository context</span><h2>A booking project, explained.</h2><p class="muted">The sample explores availability, competing requests, and access rules. Every entered URL uses this same illustrative code.</p>${sampleCode}</section></aside></div>`;
+  return `<p class="kicker">${screening ? 'On-site screening · Employer workspace' : 'Mock interview · Private practice'}</p><h1>${screening ? 'Ready for the first conversation?' : 'Set up your mock interview.'}</h1>
+    <p>${screening ? `Screening for <strong>${safe(role.name)}</strong>. Required skills lead the questions; the candidate’s repository provides context.` : 'Practise explaining your code, with questions shaped by a sample company’s priorities.'}</p>
+    <form id="setup-form">
+      ${screening ? `<label for="candidate-name">Candidate name<input id="candidate-name" name="name" value="${safe(draft.name)}" required maxlength="80" placeholder="Candidate’s name"></label>${chips(role.skills)}<p class="role-requirements">${safe(role.requirements)}</p>` : `<label for="company-select">Sample company<select id="company-select" name="company">${selectOptions(companies.map(company => [company.id, company.name]), draft.company)}</select></label><section class="company-profile" id="company-profile" aria-live="polite">${companyProfile(companyById(draft.company))}</section><label for="practice-role">Technical role<select id="practice-role" name="roleName">${selectOptions(practiceRoles.map(name => [name, name]), draft.roleName)}</select></label>`}
+      <section class="repository-setup"><label for="repo-url">Repository URL<input id="repo-url" name="repoInput" type="url" maxlength="300" value="${safe(draft.repoInput)}" placeholder="https://github.com/owner/repository" aria-describedby="repo-hint repo-error"></label><p id="repo-hint" class="hint">GitHub, GitLab, or Bitbucket. No repository is fetched or analysed.</p><div class="role-actions"><button type="button" data-action="connect-repo">Connect demo</button><button type="button" class="secondary-button" data-action="sample-repo">Use sample repository →</button></div><p id="repo-error" class="form-error" role="alert"></p><div id="repo-overview" aria-live="polite">${draft.repo ? repositoryOverview(draft.repo) : ''}</div></section>
+      <label for="interview-language">Interview language<select id="interview-language" name="language">${selectOptions(languages.map(value => [value, languageLabel(value)]), draft.language)}</select></label><p class="hint">English, বাংলা, or both. Accent and English fluency do not affect the sample scores.</p><p id="setup-error" class="form-error" role="alert"></p><button type="submit">${screening ? 'Begin on-site screening' : 'Start mock interview'} →</button>
+    </form><p class="demo-note">Three questions · Scripted speech preview · No microphone needed. ${screening ? 'The candidate sits this screening at the company.' : 'Practice feedback is private to this tab.'} Refreshing clears progress.</p>${link(screening ? 'employer' : 'candidate', 'Back to overview', 'role-secondary')}`;
 }
 function validRepository(value) {
   try {
@@ -211,16 +232,22 @@ function beginSession(context) {
   go('interview?' + new URLSearchParams({id, mode}));
 }
 function transcript(session) {
-  const answered = session.questions.map((question, index) => session.answers[index].trim() ? `<li><span class="who">Question ${index + 1} · ${safe(question.skill)}</span><p lang="${languageTag(session.language)}">${safe(question.prompt[session.language])}</p><span class="who" style="margin-top:12px">${session.mode === 'screening' ? safe(session.name) : 'You'} · Answer</span><p lang="${languageTag(session.language)}">${safe(session.answers[index])}</p></li>` : '').join('');
-  return answered || '<li>No answers yet. Use a sample answer or type your own.</li>';
+  const answered = session.questions.map((question, index) => session.answers[index].trim() ? `<li class="turn ai"><span class="who">AI · Question ${index + 1}</span><p lang="${languageTag(session.language)}">${safe(question.prompt[session.language])}</p></li><li class="turn student"><span class="who">${session.mode === 'screening' ? safe(session.name) : 'You'} · Answer</span><p class="prewrap" lang="${languageTag(session.language)}">${safe(session.answers[index])}</p></li>` : '').join('');
+  return answered || '<li class="turn ai"><p>Explain your decision and why it fits. Type your answer or use a sample to preview the conversation.</p></li>';
 }
 function interviewScreen(params) {
   const session = sessions.get(params.get('id'));
   if (!session) return missing('This session is no longer in memory. Refreshing clears interview progress.', params.get('mode') === 'screening' ? 'screening' : 'practice');
-  if (session.completed) return `${workspace(session.mode)}<div class="page-heading"><div><span class="eyebrow">Session complete</span><h1>Your demo report is ready.</h1><p class="intro">This completed session is preserved in this tab. Start a new session to practise again.</p></div></div>${link(sessionRoute(session), 'Open report →')}`;
+  if (session.completed) return `<p class="kicker">Session complete</p><h1>Your demo report is ready.</h1><p>This completed session is preserved in this tab. Start a new session to practise again.</p>${link(sessionRoute(session), 'Open report →')}`;
   const {index, language} = session;
   const question = session.questions[index];
-  return `${workspace(session.mode)}<div class="interview-top"><span class="eyebrow">${session.mode === 'screening' ? 'On-site company screening' : 'Private mock interview'}</span><span class="badge">${languageLabel(language)} · Scripted demo</span></div><p class="session-context">${session.mode === 'screening' ? safe(session.name) : safe(session.company.name) + ' sample style'} / ${safe(session.roleName)} / ${safe(session.repo.label)}</p><div class="interview-layout"><section class="card question-card"><div class="progress-meta"><span>Question ${index + 1} of 3 · ${safe(question.skill)}</span><span class="progress-track" aria-label="Question ${index + 1} of 3">${[0, 1, 2].map(step => `<i class="${step <= index ? 'done' : ''}"></i>`).join('')}</span></div><span class="eyebrow" style="margin-top:25px">AI interviewer · Sample prompt</span><h1 lang="${languageTag(language)}">${safe(question.prompt[language])}</h1><form id="interview-form" class="interview-form"><label for="interview-answer">Your answer <span class="field-hint">Type, or use the sample below</span></label><textarea id="interview-answer" name="answer" required maxlength="5000" lang="${languageTag(language)}" aria-describedby="speech-status interview-error" placeholder="Explain your decision and why it fits…">${safe(session.answers[index])}</textarea><div class="sample-controls"><button type="button" class="button secondary small" data-action="simulate-speech" aria-pressed="${session.speaking}">${session.speaking ? 'Stop simulated speaking' : 'Simulate speaking'}</button><button type="button" class="button secondary small" data-action="sample-answer">Use sample answer</button></div><p id="speech-status" class="speech-status" role="status">${session.speaking ? 'Speaking preview only. No audio is captured. Use a sample answer or type your response.' : 'No microphone is used. Sample answers demonstrate the selected language.'}</p><p id="interview-error" class="form-error" role="alert"></p><div class="actions between"><button class="button secondary" type="button" data-action="previous-question"${index === 0 ? ' disabled' : ''}>← Previous</button><button class="button" type="submit">${index === 2 ? 'Finish & view report' : 'Next question'} →</button></div></form><details class="transcript"><summary>Your transcript so far</summary><ol id="transcript-entries">${transcript(session)}</ol></details></section><aside class="interview-aside stack"><section class="card"><span class="eyebrow">Supporting context</span><h2>Your sample repository</h2><p class="small muted" style="margin-top:10px">${safe(session.repo.label)} · Sample code, not repository analysis</p>${sampleCode}<p class="demo-note">The interface check is a starting point. Explain what else the system needs.</p></section><section class="callout"><strong>Thinking comes first.</strong><p>Explain your decision, why it fits, and one trade-off. Language can be Bangla, English, or mixed. English fluency and accent are not scored.</p></section></aside></div>`;
+  return `<div class="viva-head"><p class="kicker">${session.mode === 'screening' ? 'On-site screening' : 'Mock interview · Practice'}</p><span class="q-count">Question ${index + 1} of 3</span><span class="steps" aria-label="Question ${index + 1} of 3">${[0,1,2].map(step => `<i class="${step <= index ? 'done' : ''}"></i>`).join('')}</span><span class="chip">${languageLabel(language)}</span></div>
+    <p class="session-context">${session.mode === 'screening' ? safe(session.name) : safe(session.company.name) + ' sample style'} · ${safe(session.roleName)} · ${safe(session.repo.label)}</p>
+    <div class="viva"><div class="viva-main"><p class="ai-label">AI interviewer asks · ${safe(question.skill)}</p><h1 lang="${languageTag(language)}">${safe(question.prompt[language])}</h1>
+    <form id="interview-form"><label for="interview-answer">Your answer</label><textarea id="interview-answer" name="answer" required maxlength="5000" lang="${languageTag(language)}" aria-describedby="speech-status interview-error" placeholder="Explain your decision and why it fits…">${safe(session.answers[index])}</textarea>
+    <div class="viva-controls"><button type="button" class="mic" data-action="simulate-speech" aria-pressed="${session.speaking}">${micIcon}<span>${session.speaking ? 'Stop simulated speaking' : 'Simulate speaking'}</span></button><button type="button" class="secondary-button" data-action="sample-answer">Use sample answer</button></div><p id="speech-status" class="speech-status" role="status">${session.speaking ? 'Speaking preview only. No audio is captured. Use a sample answer or type your response.' : 'No microphone is used. Sample answers demonstrate the selected language.'}</p><p id="interview-error" class="form-error" role="alert"></p><div class="role-actions interview-navigation"><button type="button" class="secondary-button" data-action="previous-question"${index === 0 ? ' disabled' : ''}>← Previous</button><button type="submit">${index === 2 ? 'Finish & view report' : 'Next question'} →</button></div></form>
+    <ol id="transcript-entries" class="transcript" aria-label="Interview transcript">${transcript(session)}</ol></div>
+    <aside class="viva-code" aria-label="Related code">${sampleCode}<p class="code-note">${safe(session.repo.label)} · Fixed sample code, not repository analysis.</p><p class="demo-note">Explain the decision, the reason, and one trade-off. Language can flow naturally. This demo does not record or grade speech.</p></aside></div>`;
 }
 function sampleSession(role, candidate) {
   const questions = questionsFor('screening', role, companies[0], 'Backend Intern');
@@ -239,14 +266,32 @@ function candidateList(params) {
   if (!role) return missing('The selected role is not available. Open candidates from a current role.');
   const sort = ['highest', 'lowest', 'name'].includes(params.get('sort')) ? params.get('sort') : 'highest';
   const candidates = candidatesFor(role).sort((a, b) => sort === 'name' ? a.name.localeCompare(b.name) : (sort === 'lowest' ? overall(a) - overall(b) : overall(b) - overall(a)) || a.name.localeCompare(b.name));
-  return `${workspace('screening')}<div class="page-heading"><div><span class="eyebrow">Company screening / Candidates</span><h1>Meet the thinking behind the CV.</h1><p class="intro">${safe(role.name)} · ${candidates.length} demo results</p></div>${link(roleRoute('screening-setup', role), 'Start on-site screening ↗')}</div>${chips(role.skills)}${role.requirements ? `<p class="role-requirements">${safe(role.requirements)}</p>` : ''}<div class="toolbar"><p class="small muted">${role.seeded ? 'Prepared examples and sessions completed here' : 'Sessions completed for this role in this tab'}</p><label for="candidate-sort">Sort by<select id="candidate-sort">${selectOptions([['highest', 'Highest sample match'], ['lowest', 'Lowest sample match'], ['name', 'Name A–Z']], sort)}</select></label></div><div class="grid-two">${candidates.map(session => `<article class="card candidate-card"><div class="candidate-top"><span class="avatar" aria-hidden="true">${safe(session.name.slice(0, 1).toUpperCase())}</span><div><h2>${safe(session.name)}</h2><p>${session.seeded ? 'Prepared sample candidate' : 'Completed in this tab'} · On-site demo</p></div></div><div class="candidate-score"><span>Sample role match</span><strong class="score">${overall(session)}%</strong></div>${meter(overall(session), session.name + ' sample match')}${chips(session.requiredSkills)}${link(roleRoute('candidate-report', role, {id: session.id, sort}), 'View screening report ↗', 'button secondary small')}</article>`).join('')}</div>${candidates.length ? '' : `<div class="empty-state"><h2>No screenings completed yet.</h2><p>Start an on-site demo for this role. Completed sessions will appear here.</p></div>`}<p class="demo-note">Scores are fixed sample assessments, not evaluations of entered answers. Results are for demonstration and do not make hiring decisions.</p><div class="actions">${link('employer', '← Back to company workspace', 'button secondary')}</div>`;
+  return `<p class="kicker">Employer workspace · Sample results</p><div class="candidates-heading"><div><h1>Meet your candidates.</h1><p>See how their reasoning matches the skills you need.</p></div><span class="candidate-total">${candidates.length} candidates</span></div>
+    <section class="candidate-role-context"><h2>${safe(role.name)}</h2>${chips(role.skills)}${role.requirements ? `<p class="role-requirements">${safe(role.requirements)}</p>` : ''}</section>
+    <div class="candidates-toolbar"><p role="status">${candidates.length} demo results · On-site screening</p><label for="candidate-sort">Sort by<select id="candidate-sort">${selectOptions([['highest', 'Highest sample match'], ['lowest', 'Lowest sample match'], ['name', 'Name A–Z']], sort)}</select></label></div>
+    <div class="candidate-grid">${candidates.map(session => `<article class="candidate-card"><div class="candidate-identity"><span class="candidate-avatar" aria-hidden="true">${safe(session.name.slice(0,1).toUpperCase())}</span><div><h2>${safe(session.name)}</h2><p>${session.seeded ? 'Prepared sample candidate' : 'Completed in this tab'} · Screening complete</p></div></div><div class="candidate-overall"><div><span>Sample role match</span><strong>${overall(session)}%</strong></div>${meter(overall(session), session.name + ' sample match')}</div><ul class="candidate-skill-bars">${session.requiredSkills.map(skill => `<li><div><span>${safe(skill)}</span><b>${resultSkills(session)[skill].score}%</b></div>${meter(resultSkills(session)[skill].score, session.name + ' ' + skill)}</li>`).join('')}</ul>${link(roleRoute('candidate-report', role, {id: session.id, sort}), 'View screening report ↗', 'candidate-report-link')}</article>`).join('')}</div>
+    ${candidates.length ? '' : '<section class="roles-empty empty-state"><h2>No screenings completed yet.</h2><p>Start an on-site demo for this role. Completed sessions will appear here.</p></section>'}
+    <div class="role-actions">${link(roleRoute('screening-setup', role), 'Start on-site screening ↗', 'role-primary')}${link('employer', '← Back to company workspace', 'role-secondary')}</div><p class="demo-note">Scores and observations are fixed sample assessments, not evaluations of entered answers. No hiring decisions are made.</p>`;
 }
 function reportScreen(session, params = new URLSearchParams()) {
   const screening = session.mode === 'screening';
   const results = resultSkills(session);
   const role = screening ? roleById(session.roleId) : null;
   const sort = ['highest', 'lowest', 'name'].includes(params.get('sort')) ? params.get('sort') : 'highest';
-  return `${workspace(session.mode)}<div class="page-heading"><div><span class="eyebrow">${screening ? 'Company screening report / On-site demo' : 'Private practice feedback / For you'}</span><h1>${screening ? safe(session.name) : 'Good reasoning starts a conversation.'}</h1><p class="intro">${safe(session.roleName)}${screening ? '' : ' · ' + safe(session.company.name) + ' sample style'} · ${languageLabel(session.language)}</p></div><span class="badge ${screening ? '' : 'success'}">${screening ? 'Company-run · Sample report' : 'Private to this demo tab'}</span></div><div class="callout"><strong>Illustrative assessment, not an evaluation of your answers.</strong><p>Scores, strengths, gaps, and observations are fixed sample data. Answer excerpts below reflect this demo session. No model analysed or graded these responses.</p></div><section class="report-banner"><div><small>${screening ? 'Sample role match' : 'Sample practice score'}</small><strong>${overall(session)}%</strong></div><div><h2>${screening ? 'A starting point for the hiring team.' : 'Make the decision. Explain the trade-off.'}</h2><p>${screening ? 'Review the candidate’s explanations alongside the role requirements. Use the follow-up questions to guide a human conversation.' : 'This example feedback shows how technical understanding, reasoning, and trade-offs could be discussed after your practice.'}</p></div></section>${session.requirements ? `<section class="callout"><strong>Additional role requirements</strong><p class="prewrap">${safe(session.requirements)}</p><p class="small muted">Displayed as context; not scored or analysed.</p></section>` : ''}<section class="report-section"><h2>${screening ? 'Required-skill breakdown' : 'Practice breakdown'}</h2><p class="small muted">Strong: 80–100 · Partial: 50–79 · Needs work: below 50. Overall is the rounded average.</p><div class="report-skills">${Object.entries(results).map(([skill, result]) => `<article class="card skill-result"><div class="skill-result-header"><h3>${safe(skill)}</h3><strong class="score">${result.score}%</strong></div>${meter(result.score, skill + ' sample score')}<p>${safe(result.observation)}</p></article>`).join('')}</div></section><section class="report-section"><div class="grid-two"><article class="card"><h3>Illustrative strengths</h3><ul>${(screening ? session.requiredSkills.map(skill => skillExamples[skill].strength) : ['Links code decisions to the problem being solved.', 'Compares alternatives instead of naming a tool alone.', 'Explains technical ideas in the chosen language.']).map(text => `<li>${safe(text)}</li>`).join('')}</ul></article><article class="card"><h3>${screening ? 'Gaps to explore' : 'What to practise next'}</h3><ul>${(screening ? session.requiredSkills.map(skill => skillExamples[skill].gap) : ['Give one concrete cost or limitation for each choice.', 'Describe a failure case and how you would test it.', 'Measure the bottleneck before proposing more infrastructure.']).map(text => `<li>${safe(text)}</li>`).join('')}</ul></article></div></section><section class="report-section"><h2>Answer excerpts & reasoning</h2><p class="small muted">${session.seeded ? 'Prepared transcript for this sample candidate.' : 'Your saved responses, shown without automatic interpretation.'} Repository: ${safe(session.repo.label)} · Sample code context.</p>${session.questions.map((question, index) => `<details class="answer-moment"${index === 0 ? ' open' : ''}><summary lang="${languageTag(session.language)}"><span>0${index + 1}</span>${safe(question.prompt[session.language])}</summary><blockquote lang="${languageTag(session.language)}">${safe(session.answers[index])}</blockquote></details>`).join('')}</section><section class="report-section card"><h3>${screening ? 'Suggested follow-up questions' : 'Try these follow-ups next time'}</h3><ul>${(screening ? session.requiredSkills.map(skill => questionBank[skill]) : [questionBank[session.company.focus], questionBank['API design']]).map(question => `<li lang="${languageTag(session.language)}">${safe(question.followup[session.language])}</li>`).join('')}</ul></section><section class="report-section callout"><strong>Communication: clarity, separately from technical substance.</strong><p>Example coaching: state the decision, explain the reason, and name a trade-off. Accent, English fluency, and switching between Bangla and English do not change these sample scores.</p></section><div class="actions">${screening ? link(roleRoute('candidates', role, {sort}), '← Back to candidates', 'button secondary') + link(roleRoute('screening-setup', role), 'Screen another candidate →') : `<button class="button" data-action="practise-again" data-session="${session.id}" type="button">Practise again →</button>${link('mock-setup', 'Change company', 'button secondary')}${link('candidate', 'Back to your overview', 'text-link')}`}</div><p class="demo-note">${screening ? 'No hiring decision is made or report sent. ' : 'No report is shared with companies. '}Refreshing clears this session.</p>`;
+  const statusLabel = score => score >= 80 ? 'Strong' : score >= 50 ? 'Partial' : 'Needs work';
+  const moments = session.questions.map((question, index) => `<details class="moment answer-moment"${index === 0 ? ' open' : ''}><summary><span class="moment-label">Answer 0${index + 1} · ${safe(question.skill)}</span><span class="moment-title" lang="${languageTag(session.language)}">${safe(question.prompt[session.language])}</span></summary><div class="moment-body"><blockquote class="prewrap" lang="${languageTag(session.language)}">${safe(session.answers[index])}</blockquote></div></details>`).join('');
+  return `<p class="kicker">${screening ? 'Candidate screening report · Sample report' : 'Feedback report · Mock interview · Private to you'}</p>
+    ${screening ? `<div class="candidate-report-heading"><div class="candidate-identity"><span class="candidate-avatar" aria-hidden="true">${safe(session.name.slice(0,1).toUpperCase())}</span><div><h1>${safe(session.name)}</h1><p>Candidate for <strong>${safe(session.roleName)}</strong></p></div></div><span class="verification-badge">Company-run · On-site demo</span></div>` : `<h1>Clear reasoning. Trade-offs to explore.</h1><p>${safe(session.company.name)} sample style · ${safe(session.roleName)} · ${languageLabel(session.language)}</p>`}
+    <p class="sample-assessment"><strong>Illustrative assessment, not an evaluation of your answers.</strong> Scores, strengths, gaps, and observations are fixed sample data. No model analysed or graded these responses.</p>
+    ${screening ? `<section class="match-summary"><div><span>Sample role match</span><strong>${overall(session)}%</strong></div><div><h2>How the skills line up</h2><p>Average of ${session.requiredSkills.length} required skills. ${languageLabel(session.language)} · Sample assessment.</p>${meter(overall(session), 'Overall sample role match')}</div></section>` : ''}
+    ${session.requirements ? `<details class="candidate-requirements"><summary>Additional role requirements</summary><p class="role-requirements">${safe(session.requirements)}</p><p class="small">Context only; not scored or analysed.</p></details>` : ''}
+    <h2>${screening ? 'Required-skill breakdown' : 'Score per skill'}</h2>
+    ${screening ? `<div class="candidate-report-skills">${Object.entries(results).map(([skill, result]) => `<section class="report-skill skill-result"><div class="report-skill-heading"><h3>${safe(skill)}</h3><strong class="score">${result.score}%</strong><span class="match-level ${level(result.score)}">${statusLabel(result.score)}</span></div>${meter(result.score, skill + ' sample score')}<p>${safe(result.observation)}</p></section>`).join('')}</div>` : `<ul class="skills">${Object.entries(results).map(([skill, result]) => `<li class="${level(result.score)} skill-result"><span class="skill-name"><h3>${safe(skill)}</h3></span><span class="bar" role="meter" aria-label="${safe(skill)} sample score" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${result.score}"><i style="width:${result.score}%"></i></span><b class="score">${result.score}%</b><span class="lvl">${statusLabel(result.score)}</span></li>`).join('')}</ul><p class="hint practice-score">Sample practice score: ${overall(session)}%. Average of the three sample scores.</p>`}
+    <section class="strong-answer"><h2>Illustrative strengths</h2><ul>${(screening ? session.requiredSkills.map(skill => skillExamples[skill].strength) : ['Links code decisions to the problem being solved.', 'Compares alternatives rather than naming a tool alone.']).map(text => `<li>${safe(text)}</li>`).join('')}</ul><h2>${screening ? 'Gaps to explore' : 'What to practise next'}</h2><ul>${(screening ? session.requiredSkills.map(skill => skillExamples[skill].gap) : ['Give a concrete cost or limitation for each choice.', 'Describe a failure case and how you would test it.']).map(text => `<li>${safe(text)}</li>`).join('')}</ul></section>
+    <h2>Answer excerpts & reasoning</h2><p class="hint">${session.seeded ? 'Prepared transcript for this sample candidate.' : 'Your saved responses, without automatic interpretation.'} Repository: ${safe(session.repo.label)} · Sample code context.</p>${moments}
+    <section class="strong-answer"><h2>${screening ? 'Suggested follow-up questions' : 'A stronger answer would explore…'}</h2><ul>${(screening ? session.requiredSkills.map(skill => questionBank[skill]) : [questionBank[session.company.focus], questionBank['API design']]).map(question => `<li lang="${languageTag(session.language)}">${safe(question.followup[session.language])}</li>`).join('')}</ul></section>
+    <h2>Communication clarity</h2><p>State the decision, explain the reason, and name a trade-off. This coaching is separate from technical assessment. Accent, English fluency, and language switching do not change the sample scores.</p>
+    <div class="role-actions">${screening ? link(roleRoute('candidates', role, {sort}), '← Back to candidates', 'role-secondary') + link(roleRoute('screening-setup', role), 'Screen another candidate →', 'role-primary') : `<button data-action="practise-again" data-session="${session.id}" type="button">Practise again →</button>${link('mock-setup', 'Change company', 'role-secondary')}${link('candidate', 'Back to your overview', 'role-secondary')}`}</div><p class="demo-note">${screening ? 'No hiring decision is made or report sent.' : 'No report is shared with companies.'} Refreshing clears this session.</p>`;
 }
 function practiceScreen() {
   return `${workspace('practice')}<div class="page-heading"><div><span class="eyebrow">Secondary practice / Repository decisions</span><h1>Explore the thinking behind the code.</h1><p class="intro">These prompts use the sample booking project. Your entered repository is not scanned.</p></div>${link('mock-setup', 'Start a mock interview →')}</div>${sampleCode}<div class="stack" style="margin-top:24px">${['Database design', 'API design', 'Authentication'].map((skill, index) => `<details class="practice-topic"><summary>${skill}</summary><p>${safe(questionBank[skill].prompt.English)}</p><label for="practice-${index}">Your reasoning<textarea id="practice-${index}" maxlength="5000" placeholder="Explain the decision, the alternative, and the trade-off…"></textarea></label><p class="small muted">Self-directed practice. No automatic grading.</p></details>`).join('')}</div><div class="actions">${link('candidate', '← Back to your overview', 'button secondary')}</div>`;
@@ -257,6 +302,10 @@ function drillsScreen() {
 function content(route, params) {
   switch (route) {
     case 'home': return homeScreen();
+    case 'login': return '<h1>Log in</h1>' + link('login-student', 'Candidate →') + link('login-employer', 'Employer →');
+    case 'login-student': case 'login-employer': case 'signup-student': case 'signup-employer': return accountScreen(route);
+    case 'reset-student': case 'reset-employer': return '<h1>Reset password</h1><p>Demo only. No email is sent.</p><form id="reset-form"><label>Email<input name="email" type="email" required></label><button>Request reset link</button></form>' + link('login', 'Back to login');
+    case 'feedback': return feedbackHistory();
     case 'candidate': return candidateDashboard();
     case 'employer': return companyDashboard();
     case 'role': return roleForm();
@@ -280,25 +329,47 @@ function content(route, params) {
 }
 function render(options = {}) {
   const {route: rawRoute, params} = parseRoute();
-  const aliases = {student: 'candidate', mock: 'mock-setup', 'login-employer': 'employer', 'login-student': 'candidate', verified: 'screening-setup'};
+  const aliases = {student: 'candidate', mock: 'mock-setup', verified: 'screening-setup'};
   const route = aliases[rawRoute] || (rawRoute === 'report' && latestPractice ? 'practice-report' : rawRoute);
   if (rawRoute === 'report' && latestPractice) params.set('id', latestPractice);
-  panel.innerHTML = content(route, params);
-  panel.classList.toggle('landing', route === 'home');
+  const isHome = route === 'home';
+  const isCandidate = route === 'candidate';
+  $('#landing').classList.toggle('hidden', !isHome);
+  $('#student').classList.toggle('hidden', !isCandidate);
+  $('#flow').classList.toggle('hidden', isHome || isCandidate);
   const activeSession = route === 'interview' && sessions.get(params.get('id'));
+  const screeningReport = route === 'screening-report' || route === 'candidate-report';
   const companyWorkspace = ['employer', 'role', 'screening-setup', 'candidates', 'candidate-report', 'screening-report'].includes(route) || activeSession?.mode === 'screening';
-  document.querySelectorAll('[data-workspace]').forEach(anchor => {
-    const active = route !== 'home' && anchor.dataset.workspace === (companyWorkspace ? 'employer' : 'candidate');
-    if (active) anchor.setAttribute('aria-current', 'page');
-    else anchor.removeAttribute('aria-current');
-  });
-  const heading = panel.querySelector('h1');
-  document.title = (heading?.textContent.trim() || 'Technical interviews') + ' · Jukti';
+  $('#flow').classList.toggle('auth-page', /^(login|signup|reset)(-|$)/.test(route));
+  $('#flow').classList.toggle('wide', route === 'interview' && !!activeSession && !activeSession.completed);
+  $('#flow').classList.toggle('medium', route === 'practice-report');
+  $('#flow').classList.toggle('employer-page', ['employer', 'candidates'].includes(route) || screeningReport);
+  $('#flow').classList.toggle('candidate-page', route === 'candidates' || screeningReport);
+  const returnLink = $('#return');
+  let back = companyWorkspace ? 'employer' : 'candidate';
+  let label = companyWorkspace ? 'Employer dashboard' : 'Candidate dashboard';
+  if (/^(login|signup|reset)(-|$)/.test(route) || route === 'employer') { back = 'home'; label = 'Home'; }
+  if (screeningReport) {
+    const session = sessions.get(params.get('id'));
+    const role = roleById(params.get('role') || session?.roleId);
+    if (role) { back = roleRoute('candidates', role, {sort: params.get('sort') || 'highest'}); label = 'All candidates'; }
+  }
+  returnLink.href = '#' + back;
+  returnLink.title = label;
+  returnLink.setAttribute('aria-label', label);
+  returnLink.innerHTML = back === 'home' ? '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V21h-6v-7H9v7H3z"/></svg>' : label;
+  panel.innerHTML = isHome || isCandidate ? '' : content(route, params);
+  if (isCandidate) candidateDashboard();
+  $('.account-menu').open = false;
+  const container = isHome ? $('#landing') : isCandidate ? $('#student') : panel;
+  const heading = container.querySelector('h1');
+  document.title = isHome ? 'Jukti — Defend the thinking behind your code' : (heading?.textContent.trim() || 'Technical interviews') + ' · Jukti';
   const target = options.focusId ? document.getElementById(options.focusId) : heading;
   if (target) {
     if (!options.focusId) target.tabIndex = -1;
     target.focus({preventScroll: true});
   }
+  $('.skip-link').href = isHome ? '#landing' : isCandidate ? '#student' : '#screen';
   if (!options.focusId) window.scrollTo(0, 0);
 }
 function currentSetup() {
@@ -361,13 +432,13 @@ panel.addEventListener('click', event => {
       $('#speech-status').textContent = 'Sample answer added in ' + languageLabel(session.language) + '. You can edit it before continuing.';
       const mic = $('[data-action="simulate-speech"]');
       mic.setAttribute('aria-pressed', 'false');
-      mic.textContent = 'Simulate speaking';
+      mic.querySelector('span').textContent = 'Simulate speaking';
       $('#transcript-entries').innerHTML = transcript(session);
       $('#interview-answer').focus();
     } else if (action === 'simulate-speech') {
       session.speaking = !session.speaking;
       button.setAttribute('aria-pressed', String(session.speaking));
-      button.textContent = session.speaking ? 'Stop simulated speaking' : 'Simulate speaking';
+      button.querySelector('span').textContent = session.speaking ? 'Stop simulated speaking' : 'Simulate speaking';
       $('#speech-status').textContent = session.speaking ? 'Speaking preview only. No audio is captured. Use a sample answer or type your response.' : 'Simulation stopped. No audio was recorded or transcribed.';
     } else if (action === 'previous-question' && session.index > 0) {
       session.answers[session.index] = $('#interview-answer').value;
@@ -413,7 +484,12 @@ panel.addEventListener('submit', event => {
   event.preventDefault();
   const form = event.target;
   const data = new FormData(form);
-  if (form.id === 'role-form') {
+  if (form.id === 'account') {
+    form.reset();
+    go(form.dataset.workspace);
+  } else if (form.id === 'reset-form') {
+    form.textContent = 'This is where a reset email would be sent. No email was sent.';
+  } else if (form.id === 'role-form') {
     const name = data.get('name').trim();
     const selected = data.getAll('skill').filter(skill => skills.includes(skill));
     const error = $('#role-error');
@@ -476,5 +552,37 @@ panel.addEventListener('submit', event => {
     $('#drill-result').focus();
   }
 });
+
+function accountScreen(route) {
+  const employer = route.endsWith('employer');
+  const signup = route.startsWith('signup');
+  const kind = employer ? 'employer' : 'student';
+  return `<h1>${employer ? 'Employer' : 'Candidate'} ${signup ? 'sign up' : 'login'}</h1><p>Demo only. Use made-up details.</p><form id="account" data-workspace="${employer ? 'employer' : 'candidate'}">${signup ? '<label>Full name<input required autocomplete="off"></label>' : ''}<label>Email<input type="email" required autocomplete="off"></label><label>Password<input type="password" required autocomplete="off"></label><button>${signup ? 'Create demo account' : 'Log in'}</button></form>${link(employer ? 'employer' : 'candidate', 'Continue with demo account')}${link((signup ? 'login-' : 'signup-') + kind, signup ? 'Already registered? Log in' : 'Create an account')}${signup ? '' : link('reset-' + kind, 'Forgot password?')}${link('login', 'Switch role')}`;
+}
+function feedbackHistory() {
+  const completed = [...sessions.values()].filter(session => session.mode === 'practice' && session.completed);
+  return `<p class="kicker">Mock interview · Private feedback</p><h1>Your feedback.</h1>${completed.length ? completed.map(session => link(sessionRoute(session), safe(session.company.name) + ' · ' + safe(session.roleName) + ' →')).join('') : '<p>No mock interviews completed yet. Your feedback will appear here after practice.</p>'}${link('mock-setup', 'Start a mock interview →')}${link('candidate', 'Back to your overview', 'role-secondary')}<p class="demo-note">Sample assessments · Private to this tab · Refresh resets progress</p>`;
+}
+document.addEventListener('click', event => {
+  if (event.target.closest('.skip-link')) {
+    event.preventDefault();
+    const target = !$('#landing').classList.contains('hidden') ? $('#landing') : !$('#student').classList.contains('hidden') ? $('#student') : panel;
+    target.tabIndex = -1;
+    target.focus();
+    return;
+  }
+  if (event.composedPath().includes(panel)) return;
+  const button = event.target.closest('button');
+  if (!button) return;
+  if (button.matches('.login-trigger')) go('login');
+  else if (button.dataset.nav) go(button.dataset.nav);
+  else if (button.dataset.action) go(button.dataset.action === 'mock' ? 'mock-setup' : button.dataset.action);
+  else if (button.dataset.language) {
+    preferredLanguage = button.dataset.language;
+    if (drafts.has('practice')) drafts.get('practice').language = preferredLanguage;
+    candidateDashboard();
+  }
+});
+
 window.addEventListener('hashchange', () => render());
 render();

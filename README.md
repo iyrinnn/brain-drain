@@ -1,6 +1,8 @@
-# Jukti — Good thinking. In your own words.
+# Jukti — Defend the thinking behind your code
 
 Jukti demonstrates two ways to make technical interviews more useful: company-run initial screening at the company’s premises (B2B), and private, repository-based mock interview practice (B2C).
+
+The original landing page, candidate sidebar and activity cards, demo login screens, centered forms, interview layout, and report styles are retained. The B2B/B2C workflows run within those existing screens.
 
 **This repository contains only a static frontend demo.** There is no backend, database, authentication service, model integration, repository analysis, or speech processing. The proposed fine-tuned model’s language understanding is represented by authored Bangla, English, and mixed-language prompts and transcripts.
 
@@ -18,7 +20,7 @@ Then open [localhost:5173](http://localhost:5173).
 
 ## B2B: On-site company screening
 
-1. Select **For companies** to enter the demo company workspace directly. No account is required.
+1. Select **Employer**, then **Continue with demo account**, to enter the company workspace. The original login screen is a frontend simulation; no real account is required.
 2. Explore the prepared Backend Intern and API Engineer roles, or create a role with a name, at least one required skill, and optional requirements.
 3. Select **Start on-site screening** on the relevant role. Enter the candidate’s name, connect a repository for the demo, and choose Bangla, English, or mixed language.
 4. Complete three role-led interview questions, using the sample repository as supporting context. Type responses or select **Use sample answer**. **Simulate speaking** changes the interface only; it does not request microphone access, record, or transcribe audio.
@@ -29,11 +31,11 @@ The screening replaces the previous invitation/proctor OTP journey. No universit
 
 ## B2C: Repository-based interview practice
 
-1. Select **Practise interviews** or **For candidates** to enter the candidate workspace.
+1. Select **Candidate** on the landing page to enter the original sidebar dashboard, then **Start mock interview**.
 2. Set up a mock interview with a repository, technical role, sample company, and language.
 3. Review the selected company’s priorities. Meghna Labs, Padma Software, and Jamuna Digital are fictional illustrative profiles, not verified representations of real companies or actual interview questions.
 4. Complete three questions combining a repository design decision, a company-style scenario, and a follow-up tied to the company’s priorities. Backend Intern and Backend Engineer use different opening questions.
-5. Review private sample feedback on technical understanding, reasoning, trade-offs, and next practice steps. **Practise again** starts a fresh session with the same settings. **Change company** returns to setup. Completed practice reports remain accessible from the candidate overview in the same tab.
+5. Review private sample feedback on technical understanding, reasoning, trade-offs, and next practice steps. **Practise again** starts a fresh session with the same settings. **Change company** returns to setup. The dashboard’s **Your feedback** card lists completed practice reports in the same tab.
 
 Repository practice and judgement drills remain secondary tools. The judgement drill compares the chosen approach with an authored explanation and shows the entered reasoning for self-review; writing is not graded. Verified-viva and report-sharing actions are no longer part of the main candidate journey.
 
@@ -50,7 +52,7 @@ Repository practice and judgement drills remain secondary tools. The judgement d
 
 ```text
 frontend/
-  index.html   # shared navigation, screen container, and static assets
+  index.html   # original landing page, sidebar dashboard, and shared flow container
   styles.css   # responsive layouts and Jukti’s navy/oatmeal/warm palette
   app.js       # hash navigation, multilingual samples, forms, and in-memory sessions
 scripts/
