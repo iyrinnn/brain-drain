@@ -1,12 +1,24 @@
-# Jukti — Defend the thinking behind your code
+# Jukti — Practice, prove, get hired
 
-Jukti demonstrates two ways to make technical interviews more useful: company-run initial screening at the company’s premises (B2B), and private, repository-based mock interview practice (B2C).
+**Team শেষ হয়েও হইল না শেষ** · Irin · Omer · Asshifa · Rashik
+**Aethermind 2026 · Category: Education (Edtech) · UN SDG Targets 4.4 and 8.6**
 
-The original landing page, candidate sidebar and activity cards, demo login screens, centered forms, interview layout, and report styles are retained. The B2B/B2C workflows run within those existing screens.
+Jukti runs English-led AI technical interviews that follow natural switches to Bangla. Companies use it to screen candidates on-site; job seekers use it to practise company-style questions about their own code.
 
-**This repository contains only a static frontend demo.** There is no backend, database, authentication service, model integration, repository analysis, or speech processing. The proposed fine-tuned model’s language understanding is represented by authored Bangla, English, and mixed-language prompts and transcripts.
+Bangladeshi software interviews now test design reasoning: candidates are asked to defend their architecture choices and trade-offs. Little in a typical degree trains or checks that skill, and engineers spend 1–4 paid hours on every first-round interview. Jukti trains the skill for candidates and verifies it for employers.
 
-**Existing hosted demo:** [brain-drain-frontend.vercel.app](https://brain-drain-frontend.vercel.app). The hosted version depends on the repository’s existing deployment workflow; these changes do not deploy it manually.
+## Submission links
+
+| | |
+|---|---|
+| Pitch deck | [Google Drive (PDF)](https://drive.google.com/file/d/16IQzW2ek_9r-XKC8aW21xHOx6-NnS5Id/view?usp=sharing) |
+| Video pitch | [YouTube](https://youtu.be/2UUczk4Cg98) |
+| Frontend mockup | [brain-drain-frontend.vercel.app](https://brain-drain-frontend.vercel.app) |
+| Code repository | [github.com/iyrinnn/brain-drain](https://github.com/iyrinnn/brain-drain) |
+
+## Round 1 status: static frontend mockup
+
+**This repository contains only a static frontend mockup and documentation**, as Round 1 requires. There is no backend, database, authentication, AI model, repository analysis, or speech processing. All questions, answers, transcripts, and scores are authored sample data in Bangla, English, and mixed Bangla–English. Backend, model, and data work starts on December 11, 2026, in the build phase.
 
 ## Run locally
 
@@ -18,60 +30,80 @@ python -m http.server 5173 -d frontend
 
 Then open [localhost:5173](http://localhost:5173).
 
-## B2B: On-site company screening
+## How it works
 
-1. Select **Employer**, then **Continue with demo account**, to enter the company workspace. The original login screen is a frontend simulation; no real account is required.
-2. Explore the prepared Backend Intern and API Engineer roles, or create a role with a name, at least one required skill, and optional requirements.
-3. Select **Start on-site screening** on the relevant role. Enter the candidate’s name, connect a repository for the demo, and choose Bangla, English, or mixed language.
-4. Complete three role-led interview questions, using the sample repository as supporting context. Type responses or select **Use sample answer**. **Simulate speaking** changes the interface only; it does not request microphone access, record, or transcribe audio.
-5. Open the screening report: selected required skills, sample scores and reasoning, illustrative strengths and gaps, saved answer excerpts, communication coaching, and suggested follow-up questions.
-6. Return to that role’s candidate list. Completed sessions appear alongside prepared sample candidates for the seeded roles. New custom roles start with an empty candidate list. Sort by highest sample match, lowest sample match, or name.
+### Prove: on-site company screening (B2B)
 
-The screening replaces the previous invitation/proctor OTP journey. No university supervision, verification, invitations, or automatic hiring decisions are claimed.
+1. Select **Employer**, then **Continue with demo account**, to enter the company workspace. Login is simulated; no account is needed.
+2. Open one of the prepared roles (Backend Intern, API Engineer) or create a role by choosing its required skills and optional requirements.
+3. Select **Start on-site screening** on a role. Enter the candidate’s name, connect a repository, and choose the interview language.
+4. Answer three role-led questions that use the candidate’s repository as context. Type an answer or select **Use sample answer**. **Simulate speaking** changes the interface only; it does not use the microphone.
+5. Open the screening report: per-skill scores with reasoning, strengths and gaps, the candidate’s answers, communication notes, and suggested follow-up questions.
+6. Return to the role’s candidate list, where completed screenings appear beside sample candidates. Sort by highest match, lowest match, or name.
 
-## B2C: Repository-based interview practice
+### Practice: company-style mock interviews (B2C)
 
-1. Select **Candidate** on the landing page to enter the original sidebar dashboard, then **Start mock interview**.
-2. Set up a mock interview with a repository, technical role, sample company, and language.
-3. Review the selected company’s priorities. Meghna Labs, Padma Software, and Jamuna Digital are fictional illustrative profiles, not verified representations of real companies or actual interview questions.
-4. Complete three questions combining a repository design decision, a company-style scenario, and a follow-up tied to the company’s priorities. Backend Intern and Backend Engineer use different opening questions.
-5. Review private sample feedback on technical understanding, reasoning, trade-offs, and next practice steps. **Practise again** starts a fresh session with the same settings. **Change company** returns to setup. The dashboard’s **Your feedback** card lists completed practice reports in the same tab.
+1. Select **Candidate** to enter the dashboard, then **Start mock interview**.
+2. Choose a repository, technical role, sample company, and language.
+3. Review the company’s priorities. Meghna Labs, Padma Software, and Jamuna Digital are fictional sample companies, not real companies or their actual questions.
+4. Answer three questions: a design decision in your repository, a company-style scenario, and a follow-up tied to the company’s priorities.
+5. Review private feedback on technical understanding, reasoning, trade-offs, and what to practise next. **Practise again** repeats the session; **Change company** returns to setup. Past reports are listed under **Your feedback** on the dashboard.
 
-Repository practice and judgement drills remain secondary tools. The judgement drill compares the chosen approach with an authored explanation and shows the entered reasoning for self-review; writing is not graded. Verified-viva and report-sharing actions are no longer part of the main candidate journey.
+Judgement drills are also available from the dashboard: pick an approach to a design problem, then compare it with a written explanation.
 
-## What is simulated
+### What the mockup simulates
 
-- **Repositories:** Use the sample repository or connect an HTTPS GitHub, GitLab, or Bitbucket repository URL. Connecting a URL only saves a display label in memory. Every connection uses the same sample booking-project overview and client-side code snippet; no repository is fetched, scanned, or verified. Editing the URL requires reconnecting before starting.
-- **Language:** Question prompts, sample answers, and follow-ups have authored Bangla, English, and mixed variants. There is no live speech recognition, translation, or model inference.
-- **Assessments:** All scores, observations, strengths, and gaps are fixed sample data. They do not evaluate the candidate’s entered answers. Reports show the actual entered/sample responses separately, without automatic interpretation. Overall scores are the rounded mean of the displayed skill scores. Additional role requirements are displayed but not scored.
-- **Communication:** Coaching focuses on clear decisions, reasoning, and trade-offs. Accent, English fluency, and language switching do not affect sample scores. Communication is presented separately from technical assessment.
-- **Privacy and persistence:** Roles, setup drafts, interview answers, and completed reports exist only in this tab’s JavaScript memory. Refreshing clears them. Browser back navigation preserves current in-memory interview answers; previous-question controls allow editing before completion. No local storage, uploads, submissions, emails, or company sharing occurs. An unavailable session/report link displays a recovery screen.
-- **Assets:** Google Fonts supplies typography. All interview data and application logic are local. Opening the app does not require an application server or account.
+- **Language:** In the product, the interview is English-led and follows the candidate when they switch to Bangla mid-answer. In the mockup, a language selector (Bangla, English, mixed) stands in for that automatic switching.
+- **Identity:** In the product, company staff confirm the candidate’s identity on-site before the AI interview starts. The mockup does not include this step.
+- **Repositories:** You can use the sample repository or enter an HTTPS GitHub, GitLab, or Bitbucket URL. Every connection shows the same sample booking project; no repository is fetched or analysed.
+- **Scores:** All scores, strengths, and gaps are fixed sample data and do not evaluate what you type. The overall score is the rounded mean of the skill scores. Accent, fluency, and language switching do not affect scores.
+- **Privacy:** Everything is held in the tab’s memory and cleared on refresh. Nothing is stored, uploaded, or sent anywhere.
+
+## Planned build (December 11–20)
+
+```text
+Candidate speech ─▶ Speech-to-text ─▶ LLM interviewer ─▶ Rubric scoring ─▶ Per-skill report
+                    (Whisper-medium,   (asks follow-ups    (scores each       (scores, transcript,
+                     fine-tuned on      about the role's    answer against     strengths, gaps)
+                     Bangla–English     skills and the      the role's
+                     tech speech)       candidate's code)   skill rubric)
+```
+
+- **Speech-to-text:** starting from `bengaliAI/tugstugi_bengaliai-asr_whisper-medium`, fine-tuned on Bangla–English technical speech, following the ShobdoSetu method (arXiv 2603.19256, which reduced word error rate from 34.8% to 16.8%).
+- **Repository context:** a code graph of the candidate’s repository, so questions are about decisions in their own code.
+- **Interviewer and scoring:** an LLM asks questions and follow-ups; a separate rubric step scores each skill and records the reasoning, so results are structured rather than a free-form chat.
+- **Trust:** AI produces the scores; staff only confirm identity. Pilot companies run Jukti beside their own interviews until the scores agree.
+
+## UN SDG alignment
+
+| Target | How Jukti contributes | Year 1 measure |
+|---|---|---|
+| **4.4** — youth and adults with relevant skills for employment (indicator 4.4.1) | Repeated practice on design reasoning, with feedback on each skill | 750 students practise; 20% average score gain |
+| **8.6** — reduce youth not in employment, education, or training | Graduates are screened on demonstrated skill, not only CV claims | AI–engineer score agreement of 70% or more |
+
+These are targets for the pilot (IIT students practising free; Effy Tech running screenings alongside its own interviews). The mockup illustrates the goal and does not measure outcomes.
 
 ## Project structure
 
 ```text
 frontend/
-  index.html   # original landing page, sidebar dashboard, and shared flow container
-  styles.css   # responsive layouts and Jukti’s navy/oatmeal/warm palette
-  app.js       # hash navigation, multilingual samples, forms, and in-memory sessions
+  index.html   # landing page, dashboard, and shared screen container
+  styles.css   # responsive layout and colour palette
+  app.js       # navigation, multilingual sample data, forms, in-memory sessions
 scripts/
-  build-vercel.mjs  # copies the three frontend files into static deployment output
+  build-vercel.mjs  # copies the frontend files into the static deployment output
 .github/workflows/
-  deploy.yml   # existing deployment workflow
+  deploy.yml   # deploys the static site to Vercel
 ```
 
-## Validation
+Check JavaScript syntax with `node --check frontend/app.js`.
 
-Syntax-check the application with `node --check frontend/app.js`. For the interactive demo, verify both workspace journeys, required skills, repository validation, all three languages, company-specific questions, question back/next behavior, completion/report routing, candidate sorting, restart, and refresh recovery. Check desktop and mobile widths, keyboard focus, readable Bangla, and that no microphone permission or application API requests occur.
+## AI tools, APIs and open-source tools used
 
-## UN SDG alignment
-
-**Education (Edtech) · SDG Target 4.4:** Jukti’s proposed practice experience helps candidates build and communicate technical skills relevant to employment. The demo illustrates that goal; it does not establish measured hiring or learning outcomes.
-
-## Tools and services
-
-AI coding assistance was used to develop this static frontend. Google Fonts provides DM Sans, DM Mono, Manrope, and Noto Sans Bengali. The existing hosting setup uses Vercel and GitHub Actions. No images or videos in this repository were generated by AI.
+- **Claude Code (Anthropic)** and **GitHub Copilot** were used to help write the frontend code and documentation.
+- **Google Fonts:** DM Sans, DM Mono, Manrope, and Noto Sans Bengali.
+- **Vercel** hosts the mockup; **GitHub Actions** deploys it.
+- No images or videos in this repository were generated by AI.
 
 ## License
 
