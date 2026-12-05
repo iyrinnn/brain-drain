@@ -3,96 +3,36 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#ffffff" />
-  <title>Jukti — Defend the thinking behind your code</title>
+  <meta name="theme-color" content="#f5f1e9" />
+  <meta name="description" content="Jukti frontend demo: company-run technical screening and repository-based interview practice in Bangla, English, or both." />
+  <title>Jukti — Good thinking. In your own words.</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-
-  <main id="landing" class="landing view">
-    <nav class="nav wrap">
-      <a class="brand" href="#home" aria-label="Jukti home"><svg class="jukti-symbol" viewBox="0 0 64 64" aria-hidden="true" fill="#111">
-          <path d="M21 37 3 53a6 6 0 0 0 8 9l17-19Z"/>
-          <path d="M25 45a24 24 0 1 1 28 0c-2-5-5-9-9-11a12 12 0 1 0-10 0c-4 2-7 6-9 11Z"/>
-          <path d="M35 35q4 1 8 0l-3 4 2.5 10-3.5 3.5-3.5-3.5 2.5-10Z"/>
-        </svg><span class="jukti-name">Jukti</span></a>
-      <button class="login-trigger nav-link">Log in</button>
+  <a class="skip-link" href="#screen">Skip to content</a>
+  <header class="site-header wrap">
+    <a class="brand" href="#home" aria-label="Jukti home">
+      <svg class="jukti-symbol" viewBox="0 0 64 64" aria-hidden="true" fill="currentColor">
+        <path d="M21 37 3 53a6 6 0 0 0 8 9l17-19Z"/>
+        <path d="M25 45a24 24 0 1 1 28 0c-2-5-5-9-9-11a12 12 0 1 0-10 0c-4 2-7 6-9 11Z"/>
+        <path d="M35 35q4 1 8 0l-3 4 2.5 10-3.5 3.5-3.5-3.5 2.5-10Z"/>
+      </svg><span>Jukti<span class="brand-dot">.</span></span>
+    </a>
+    <nav aria-label="Main navigation">
+      <a href="#employer" data-workspace="employer">For companies</a>
+      <a href="#candidate" data-workspace="candidate">For candidates</a>
     </nav>
-
-    <section class="hero wrap">
-      <div class="hero-copy">
-        <h1>Don’t just show<br />what you built.<br /><em>Show why.</em></h1>
-        <p class="hero-desc">Practice technical interviews with your own code and show employers why you made each design choice.</p>
-        <div class="entry-actions" aria-label="Choose your workspace">
-          <a class="student-entry" href="#student">Student</a>
-          <a class="employer-entry" href="#login-employer">Employer</a>
-        </div>
-      </div>
-
-      <ol class="journey" aria-label="How Jukti works">
-        <li><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M17 14 6 24l11 10m14-20 11 10-11 10M28 7l-8 34"/></svg><span>Connect your repo</span></li>
-        <li><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="18" y="4" width="12" height="26" rx="6"/><path d="M11 23a13 13 0 0 0 26 0M24 36v8m-7 0h14"/></svg><span>Practice your viva</span></li>
-        <li><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4 41 11v12q0 13-17 21Q7 36 7 23V11Z M16 23l6 6 11-12"/></svg><span>Share verified results</span></li>
-      </ol>
-    </section>
-  </main>
-
-  <main id="student" class="dashboard view hidden">
-    <aside class="sidebar">
-      <a class="brand side-brand" aria-label="Jukti home" href="#home" data-nav="home"><svg class="jukti-symbol" viewBox="0 0 64 64" aria-hidden="true" fill="#111">
-          <path d="M21 37 3 53a6 6 0 0 0 8 9l17-19Z"/>
-          <path d="M25 45a24 24 0 1 1 28 0c-2-5-5-9-9-11a12 12 0 1 0-10 0c-4 2-7 6-9 11Z"/>
-          <path d="M35 35q4 1 8 0l-3 4 2.5 10-3.5 3.5-3.5-3.5 2.5-10Z"/>
-        </svg><span class="jukti-name">Jukti</span></a>
-      <button class="side-item active" data-nav="student" title="Overview" aria-label="Overview"><span class="side-icon"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"/></svg></span><span class="nav-name">Overview</span></button>
-      <button class="side-item" data-action="mock" title="Mock viva" aria-label="Mock viva"><span class="side-icon"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0z M5 11v1a7 7 0 0 0 14 0v-1 M12 19v3"/></svg></span><span class="nav-name">Mock viva</span></button>
-      <button class="side-item" data-action="practice" title="Practice arena" aria-label="Practice arena"><span class="side-icon"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18v16H3z M7 9l3 3-3 3 M13 15h4"/></svg></span><span class="nav-name">Practice arena</span></button>
-      <button class="side-item" data-action="drills" title="Judgement drills" aria-label="Judgement drills"><span class="side-icon"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 20V4 M6 11q0 5 5 5h7 M6 11q0-5 5-5h7 M15 3l3 3-3 3 M15 13l3 3-3 3"/></svg></span><span class="nav-name">Judgement drills</span></button>
-      <button class="side-item" data-action="verified" title="Verified viva" aria-label="Verified viva"><span class="side-icon"><svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2l8 4v6q0 6-8 10-8-4-8-10V6zM8 12l3 3 5-6"/></svg></span><span class="nav-name">Verified viva</span></button>
-      <details class="account-menu">
-        <summary aria-label="Irin, account options"><span class="avatar">I</span><strong>Irin</strong><span>⌄</span></summary>
-        <div><a href="#login">Switch role</a><a href="#home">Log out</a></div>
-      </details>
-    </aside>
-    <section class="dash-main">
-      <div class="dash-content">
-        <div class="welcome-row"><div><h1>Good morning, Irin<span class="period">.</span></h1></div></div>
-
-        <section class="repo-card" aria-label="Connected repository">
-          <h2>brain-drain</h2><span class="repo-status">✓ Connected</span>
-          <span class="technologies" aria-label="Detected stack">Node.js · PostgreSQL · React</span>
-        </section>
-
-        <div class="section-heading"><div><h2>Choose an activity</h2></div></div>
-        <section class="action-grid">
-          <button class="action-card mock-card" data-action="mock"><div class="action-top"><span class="action-icon icon-viva"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0z M5 11v1a7 7 0 0 0 14 0v-1 M12 19v3"/></svg></span><span class="card-arrow"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5 M6 5h13v13"/></svg></span></div><div class="action-copy"><h3>Start mock viva</h3></div></button>
-          <button class="action-card practice-card" data-action="practice"><div class="action-top"><span class="action-icon icon-practice"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18v16H3z M7 9l3 3-3 3 M13 15h4"/></svg></span><span class="card-arrow"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5 M6 5h13v13"/></svg></span></div><div class="action-copy"><h3>Practice arena</h3></div></button>
-          <button class="action-card drills-card" data-action="drills"><div class="action-top"><span class="action-icon icon-drills"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 20V4 M6 11q0 5 5 5h7 M6 11q0-5 5-5h7 M15 3l3 3-3 3 M15 13l3 3-3 3"/></svg></span><span class="card-arrow"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5 M6 5h13v13"/></svg></span></div><div class="action-copy"><h3>Judgement drills</h3></div></button>
-          <button class="action-card verified-card" data-action="verified"><div class="action-top"><span class="action-icon icon-verified"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 3v6q0 7-8 11-8-4-8-11V5z M8.5 11.5l2.5 2.5 5-5"/></svg></span><span class="card-arrow"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5 M6 5h13v13"/></svg></span></div><div class="action-copy"><h3>Take verified viva</h3></div></button>
-        </section>
-        <section class="language-row">
-          <strong>Viva language</strong>
-          <div class="language-options" role="group" aria-label="Viva language">
-            <button class="lang-option selected" data-language="English" aria-pressed="true">English</button>
-            <button class="lang-option" data-language="Bangla" aria-pressed="false" lang="bn">বাংলা</button>
-            <button class="lang-option" data-language="Mixed" aria-pressed="false">Mixed</button>
-          </div>
-        </section>
-      </div>
-    </section>
-  </main>
-
-  <main id="flow" class="hidden">
-    <nav class="wrap nav"><a class="brand" href="#home"><svg class="jukti-symbol" viewBox="0 0 64 64" aria-hidden="true" fill="#111">
-          <path d="M21 37 3 53a6 6 0 0 0 8 9l17-19Z"/>
-          <path d="M25 45a24 24 0 1 1 28 0c-2-5-5-9-9-11a12 12 0 1 0-10 0c-4 2-7 6-9 11Z"/>
-          <path d="M35 35q4 1 8 0l-3 4 2.5 10-3.5 3.5-3.5-3.5 2.5-10Z"/>
-        </svg><span class="jukti-name">Jukti</span></a><a id="return" href="#home">Home</a></nav>
-    <section id="screen"></section>
-  </main>
+    <span class="demo-pill"><span aria-hidden="true"></span>Interactive demo</span>
+  </header>
+  <main id="screen" class="wrap" tabindex="-1"></main>
+  <footer class="site-footer wrap">
+    <span>Jukti · Think clearly. Speak naturally.</span>
+    <span>Frontend demo · Sample data · Refresh resets your session</span>
+  </footer>
+  <noscript>This interactive frontend demo needs JavaScript enabled. No server connection is required.</noscript>
   <script src="app.js"></script>
 </body>
 </html>
